@@ -12,6 +12,7 @@
     --shadow:0 10px 28px #312e811a,0 2px 6px #312e8112;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{overscroll-behavior-y:none}
   body{font-family:"Tajawal","Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);min-height:100vh;
     background:linear-gradient(180deg,#eef0fe,#f8fafc 300px);padding:16px 11px 110px}
   button{font-family:inherit;cursor:pointer}
@@ -420,7 +421,16 @@
 <script>
 "use strict";
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+function lockTelegramSwipe(){
+  if (!tg) return;
+  try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch(e) {}
+  try { if (!tg.isExpanded) tg.expand(); } catch(e) {}
+}
+if (tg) {
+  tg.ready();
+  lockTelegramSwipe();
+  try { tg.onEvent("viewportChanged", lockTelegramSwipe); } catch(e) {}
+}
 const INIT_DATA = tg ? (tg.initData || "") : "";
 const $ = id => document.getElementById(id);
 const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع", note:"ملاحظة", cancel_last:"إلغاء آخر تحضيرة", bulk:"تحضير جماعي"};
@@ -1060,10 +1070,7 @@ let bulkQuery = "";
 let sheetMode = "";
 function lockSheet(on){
   document.body.classList.toggle("sheet-locked", !!on);
-  try {
-    if (tg && on && tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-    if (tg && !on && tg.enableVerticalSwipes) tg.enableVerticalSwipes();
-  } catch(e) {}
+  lockTelegramSwipe();
 }
 function updateBulkBar(){
   const c = $("bulkCount"), go = $("bulkGo");
