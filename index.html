@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حضور اليوم — موظفين 2</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
     --indigo:#4f46e5;--indigo2:#6366f1;--violet:#7c3aed;--emerald:#059669;--amber:#d97706;
@@ -492,7 +490,7 @@ async function submitOp(w, a, undoOf){
   // انتظار تأكيد برنامج الكمبيوتر: لا «تم» قبل حفظه المتحقق
   const deadline = Date.now() + 45000;
   while (Date.now() < deadline) {
-    await new Promise(r=>setTimeout(r, 900));
+    await new Promise(r=>setTimeout(r, 350));
     let st = null;
     try { st = await api("api/op-status", {request_id: requestId}); }
     catch(e) {}
@@ -553,7 +551,7 @@ $("shifts").onclick = e=>{
   render();
 };
 loadState(true);
-setInterval(()=>{ if (!busy) loadState(false); }, 15000);
+setInterval(()=>{ if (!busy) loadState(false); }, 5000);
 </script>
 
 </body>
