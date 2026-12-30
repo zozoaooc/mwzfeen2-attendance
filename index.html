@@ -251,6 +251,25 @@
   .scan-found{margin-top:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:15px;padding:12px}
   .scan-found b{font-size:16px}
   .scan-found small{display:block;color:#065f46;font-weight:700;font-size:12px;margin-top:2px}
+  .bulk-list{max-height:46vh;overflow:auto;display:grid;gap:7px;margin-top:10px}
+  .bulk-row{display:flex;align-items:center;gap:10px;background:#f8fafc;
+    border:1.5px solid #e2e8f0;border-radius:14px;padding:9px 11px;
+    width:100%;text-align:right;font-family:inherit}
+  .bulk-row .who{flex:1;min-width:0}
+  .bulk-row b{display:block;font-size:14.5px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .bulk-row small{color:var(--grey);font-weight:700;font-size:11.5px}
+  .bulk-check{flex:none;width:27px;height:27px;border-radius:8px;
+    border:2px solid #cbd5e1;background:#fff;color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:16px}
+  .bulk-row.on{border-color:#6ee7b7;background:#ecfdf5}
+  .bulk-row.on .bulk-check{background:#059669;border-color:#059669}
+  .bulk-bar{margin-top:12px;background:linear-gradient(145deg,#312e81,#1e1b4b);
+    color:#fff;border-radius:17px;padding:13px 14px}
+  .bulk-bar b{font-size:16px}
+  .bulk-bar small{display:block;color:#c7d2fe;font-weight:700;
+    font-size:12px;margin-top:2px}
   .summary-text{width:100%;min-height:150px;border:2px solid #e2e8f0;border-radius:13px;padding:11px;
     font-size:14px;font-family:inherit;line-height:1.9;outline:none;resize:vertical;background:#f8fafc}
 </style>
@@ -336,6 +355,7 @@
 <nav class="tools tools-main" aria-label="أدوات التحضير">
   <button id="scanBtn">مسح بطاقة بالكاميرا</button>
   <button id="quickBtn" aria-pressed="false">تحضير سريع: مطفي</button>
+  <button id="bulkBtn">تحضير جماعي</button>
 </nav>
 
 <nav class="seg" id="shifts" aria-label="تصفية حسب الشفت">
@@ -386,8 +406,8 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const INIT_DATA = tg ? (tg.initData || "") : "";
 const $ = id => document.getElementById(id);
-const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع", note:"ملاحظة", cancel_last:"إلغاء آخر تحضيرة"};
-const ICON = {entry:"#i-enter", exit:"#i-exit", absent:"#i-absent", undo:"#i-done", note:"#i-done", cancel_last:"#i-absent"};
+const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع", note:"ملاحظة", cancel_last:"إلغاء آخر تحضيرة", bulk:"تحضير جماعي"};
+const ICON = {entry:"#i-enter", exit:"#i-exit", absent:"#i-absent", undo:"#i-done", note:"#i-done", cancel_last:"#i-absent", bulk:"#i-users"};
 const QUEUE_KEY = "mwzfeen2_offline_queue_v1";
 const QUICK_KEY = "mwzfeen2_quick_mode_v1";
 const HINT = {
@@ -830,20 +850,39 @@ function findWorkerByText(text){
   return null;
 }
 function showScanFound(w){
+  // فور قراءة الرقم تُغلق نافذة المسح ويظهر العامل باسمه وشفته
+  // وحالته مع زر تأكيد التحضير المناسب وزر إلغاء، ولا تسجيل
+  // قبل التأكيد.
   stopScan();
   const a = w.page === "entry" ? "entry"
     : w.page === "exit" ? "exit" : "";
-  $("scanResult").innerHTML =
-    '<div class="scan-found"><b>' + esc(w.name) + ' <bdi>(' + w.id +
-    ')</bdi></b><small>' + shiftTxt(w.shift) +
-    ' — تأكيد قبل التسجيل: لا تسجيل إلا بعد ضغطك</small>' +
+  const status = w.page === "exit" ? "داخل الآن بانتظار الخروج"
+    : w.page === "done" ? (w.absent ? "غائب اليوم" : "انتهى يومه")
+    : "لم يُسجَّل دخوله بعد";
+  $("sheetBody").innerHTML =
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:9px">' +
+      'قُرئت البطاقة</h3>' +
+    '<div class="scan-found" style="margin-top:0"><b>' + esc(w.name) +
+    ' <bdi>(' + w.id + ')</bdi></b><small>' + shiftTxt(w.shift) +
+    (w.shift === 2 && w.period === 2 ? " · الفترة الثانية" : "") +
+    ' · ' + status +
+    (w.in_at ? ' · دخل ' + esc(w.in_at) : "") +
+    (w.out_at ? ' · خرج ' + esc(w.out_at) : "") +
+    (w.late ? ' · متأخر' : "") +
+    '</small><small>تأكيد قبل التسجيل: لا تسجيل إلا بعد ضغطك.</small></div>' +
     '<div class="sheet-actions">' +
+    '<button class="btn-back" id="scanCancel">إلغاء</button>' +
     (a ? '<button class="btn-go" id="scanGo">تأكيد ' + ACT[a] + '</button>'
        : '<button class="btn-go" id="scanCard">عرض بطاقته</button>') +
-    '<button class="btn-back" id="scanAgain">مسح آخر</button>' +
-    '</div></div>';
+    '</div>' +
+    '<div class="sheet-actions">' +
+    '<button class="btn-back one" id="scanAgain">مسح بطاقة أخرى</button>' +
+    '</div>';
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
   if ($("scanGo")) $("scanGo").onclick = ()=>askConfirm(w, a);
   if ($("scanCard")) $("scanCard").onclick = ()=>openWorker(w);
+  $("scanCancel").onclick = closeSheet;
   $("scanAgain").onclick = openScan;
 }
 async function startCamera(){
@@ -948,8 +987,18 @@ async function scanViaPc(video, gen){
     }
     if (gen !== scanGen || !scanStream) return;
     if (result && result.ok && result.worker_id) {
-      const w = WORKERS.find(x=>x.id === result.worker_id);
+      let w = WORKERS.find(
+        x=>String(x.id) === String(result.worker_id));
+      if (!w) {
+        await loadState(false);
+        w = WORKERS.find(
+          x=>String(x.id) === String(result.worker_id));
+      }
       if (w) { showScanFound(w); return; }
+      if (msg) msg.textContent = "قُرئ الرقم " + result.worker_id +
+        " لكنه غير ظاهر في قائمة اليوم، حدّث الصفحة أو اكتبه يدوياً.";
+      await new Promise(r=>setTimeout(r, 2500));
+      continue;
     }
     if (msg) msg.textContent = (result && result.message) ||
       "لم يُقرأ الرقم بعد، قرّب البطاقة وثبّتها داخل الإطار الأخضر…";
@@ -985,6 +1034,151 @@ function openScan(){
   $("scrim").classList.add("open");
   $("sheet").classList.add("open");
   startCamera();
+}
+let bulkAction = "entry", bulkSel = new Set(), bulkShiftF = "all";
+function bulkEligible(){
+  const want = bulkAction === "exit" ? "exit" : "entry";
+  return WORKERS.filter(w=>w.page === want &&
+    (bulkShiftF === "all" || String(w.shift) === bulkShiftF));
+}
+function openBulk(){
+  bulkAction = page === "exit" ? "exit" : "entry";
+  bulkSel = new Set();
+  bulkShiftF = "all";
+  paintBulk();
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+}
+function paintBulk(){
+  const rows = bulkEligible();
+  const verb = ACT[bulkAction];
+  $("sheetBody").innerHTML =
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:4px">' +
+      'إجراءات جماعية</h3>' +
+    '<p class="sub" style="color:var(--muted);font-size:12.5px;' +
+      'font-weight:700">حدّد مجموعة ونفّذ مرة واحدة بتأكيد واحد، ' +
+      'ولا يُسجَّل شيء قبل التأكيد.</p>' +
+    '<nav class="seg" id="bulkActs" style="margin-top:10px">' +
+      ["entry", "exit", "absent"].map(a=>
+        '<button data-a="' + a + '"' +
+        (a === bulkAction ? ' class="on"' : "") + '>' +
+        ACT[a] + ' الكل</button>').join("") +
+    '</nav>' +
+    '<nav class="seg" id="bulkShifts" style="margin-top:8px">' +
+      '<button data-f="all"' + (bulkShiftF === "all" ?
+        ' class="on"' : "") + '>تحديد الكل</button>' +
+      '<button data-f="1"' + (bulkShiftF === "1" ?
+        ' class="on"' : "") + '>شفت واحد فقط</button>' +
+      '<button data-f="2"' + (bulkShiftF === "2" ?
+        ' class="on"' : "") + '>شفتان فقط</button>' +
+    '</nav>' +
+    '<div class="bulk-list" id="bulkList">' +
+    (rows.length ? rows.map(w=>
+      '<button class="bulk-row' + (bulkSel.has(w.id) ? " on" : "") +
+      '" data-id="' + w.id + '"><span class="who"><b>' +
+      esc(w.name) + '</b><small><bdi>' + w.id + '</bdi> · ' +
+      shiftTxt(w.shift) +
+      (w.shift === 2 && w.period === 2 ? " · الفترة الثانية" : "") +
+      '</small></span><span class="bulk-check">' +
+      (bulkSel.has(w.id) ? "✓" : "") + '</span></button>').join("")
+      : '<p class="sub" style="text-align:center;padding:14px;' +
+        'color:var(--muted);font-weight:700">لا عامل يصلح لـ' +
+        verb + ' الآن.</p>') +
+    '</div>' +
+    '<div class="bulk-bar"><b>تم تحديد ' + bulkSel.size +
+      ' عاملاً</b><small>لا يُسجَّل شيء قبل التأكيد، ' +
+      'ومع تراجع جماعي بعد التنفيذ.</small>' +
+      '<div class="sheet-actions">' +
+      '<button class="btn-back" id="bulkBack">رجوع</button>' +
+      '<button class="btn-go" id="bulkGo"' +
+      (bulkSel.size ? "" : " disabled") + '>تأكيد ' + verb +
+      ' الكل</button></div></div>';
+  $("bulkActs").onclick = e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    bulkAction = b.dataset.a;
+    bulkSel = new Set();
+    paintBulk();
+  };
+  $("bulkShifts").onclick = e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    bulkShiftF = b.dataset.f;
+    bulkSel = new Set(bulkEligible().map(w=>w.id));
+    paintBulk();
+  };
+  $("bulkList").onclick = e=>{
+    const b = e.target.closest(".bulk-row"); if (!b) return;
+    const id = Number(b.dataset.id);
+    if (bulkSel.has(id)) bulkSel.delete(id); else bulkSel.add(id);
+    paintBulk();
+  };
+  $("bulkBack").onclick = closeSheet;
+  $("bulkGo").onclick = confirmBulk;
+}
+function confirmBulk(){
+  if (!bulkSel.size) return;
+  if (!pcOnline && navigator.onLine) {
+    showToast("برنامج الكمبيوتر غير متصل، فلا تسجيل الآن.",
+              "bulk", false);
+    return;
+  }
+  const chosen = WORKERS.filter(w=>bulkSel.has(w.id));
+  $("sheetBody").innerHTML =
+    '<div class="confirm-box">' +
+    '<div class="confirm-ic a-' + bulkAction + '"><svg><use href="' +
+    ICON[bulkAction] + '"/></svg></div>' +
+    '<p>تسجيل <span>' + ACT[bulkAction] + '</span> جماعياً لـ' +
+    chosen.length + ' عاملاً؟</p>' +
+    '<p class="sub">' + chosen.map(w=>esc(w.name) +
+      ' <bdi>(' + w.id + ')</bdi>').join("، ") +
+    '<br>تأكيد واحد للمجموعة كلها، ولا «تم» إلا بعد حفظ ' +
+    'البرنامج على الكمبيوتر، والتراجع جماعي.</p>' +
+    '<div class="confirm-row">' +
+    '<button class="btn-back" id="bulkConfirmBack">رجوع</button>' +
+    '<button class="btn-go" id="go">تأكيد ' + ACT[bulkAction] +
+    ' الكل</button></div></div>';
+  $("bulkConfirmBack").onclick = paintBulk;
+  $("go").onclick = submitBulk;
+}
+async function submitBulk(){
+  if (busy) return;
+  busy = true;
+  const go = $("go");
+  if (go) { go.disabled = true; go.textContent = "جارٍ التسجيل…"; }
+  const requestId = newRequestId();
+  const body = {request_id: requestId, action: "bulk", worker_id: 0,
+    worker_ids: [...bulkSel], bulk_action: bulkAction,
+    offline: !navigator.onLine, client_created_at_ms: Date.now()};
+  const w = {id: 0, name: "المجموعة"};
+  let res = null, netFail = false;
+  try { res = await api("api/op", body); } catch(e) { netFail = true; }
+  if (netFail || !navigator.onLine && (!res || !res.data)) {
+    body.offline = true;
+    enqueueOffline(body, w, "bulk");
+    busy = false;
+    closeSheet();
+    showToast("حُفظت العملية الجماعية في طابور دون اتصال ولم " +
+      "تُسجل نهائياً بعد، وتُرسل عند عودة النت.", "bulk", false);
+    return;
+  }
+  if (!res || !res.data || !res.data.ok) {
+    busy = false;
+    closeSheet();
+    showToast((res && res.data && res.data.message) ||
+      "تعذر إرسال العملية الجماعية، لم يُسجل شيء. أعد المحاولة.",
+      "bulk", false);
+    return;
+  }
+  const outcome = await pollOp(requestId, w, "bulk");
+  busy = false;
+  closeSheet();
+  if (outcome === "offline") {
+    body.offline = true;
+    enqueueOffline(body, w, "bulk");
+    showToast("انقطع النت قبل تأكيد الكمبيوتر، فالعملية الجماعية " +
+      "في الطابور ولم تُسجل نهائياً بعد.", "bulk", false);
+    return;
+  }
+  loadState(false);
 }
 function openShare(){
   const text = SUMMARY_TEXT ||
@@ -1295,6 +1489,7 @@ $("quickBtn").onclick = ()=>{
     : "التحضير السريع مطفي: التأكيد قبل كل تسجيل.", "note", false);
 };
 $("scanBtn").onclick = openScan;
+$("bulkBtn").onclick = openBulk;
 $("statPresent").onclick = ()=>openStatList("present");
 $("statLate").onclick = ()=>openStatList("late");
 $("statAbsent").onclick = ()=>openStatList("absent");
