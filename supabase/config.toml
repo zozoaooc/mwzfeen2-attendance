@@ -1,3 +1,2 @@
 [functions.mwzfeen2-attendance]
 verify_jwt = false
-# trigger Supabase GitHub integration deploy
