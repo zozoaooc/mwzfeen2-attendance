@@ -481,7 +481,7 @@
 <p class="foot view-more">اضغط صف أي عامل لعرض بطاقته وخريطة شهره وإجازاته ومخالفاته وملاحظاته.<br>
 كل عامل يظهر في صفحة واحدة فقط: الدخول ثم الخروج ثم انتهى، وعامل الشفتين يرجع بعد خروج الظهر لصفحة الدخول للفترة الثانية.<br>
 شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. لا يُقال «تم» إلا بعد حفظ البرنامج على الكمبيوتر وتأكيده.<br>
-<span id="pageVersion">نسخة الصفحة 3.14</span></p>
+<span id="pageVersion">نسخة الصفحة 3.15</span></p>
 <nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
   <button data-view="today" class="on"><svg><use href="#i-done"/></svg>اليوم</button>
   <button data-view="workers"><svg><use href="#i-users"/></svg>العمال</button>
@@ -1338,8 +1338,9 @@ function paintBulkSearch(){
   if (!box) return;
   const q = digitsOnly(bulkQuery).trim();
   if (!q) { box.innerHTML = ""; return; }
-  const found = WORKERS.filter(w=>
-    w.name.includes(q) || String(w.id).includes(q)).slice(0, 8);
+  const want = bulkAction === "exit" ? "exit" : "entry";
+  const found = WORKERS.filter(w=>w.page === want &&
+    (w.name.includes(q) || String(w.id).includes(q))).slice(0, 8);
   box.innerHTML = '<div class="bulk-search-list">' +
     (found.length ? found.map(w=>{
       const status = w.page === "exit" ? "داخل الآن"
