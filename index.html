@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حضور اليوم — الشكل 3 المتدفق</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حضور اليوم — موظفين 2</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
@@ -153,6 +153,25 @@
   .confirm-row button:active{transform:scale(.97)}
   .btn-back{background:#eef2f7;color:#334155}
   .btn-go{background:linear-gradient(145deg,var(--indigo2),var(--indigo));color:#fff;box-shadow:0 10px 24px #4f46e545}
+
+  .gate{max-width:420px;margin:12vh auto 0;background:#fff;border:1px solid #e6e8fb;
+    border-radius:22px;padding:34px 24px;text-align:center;box-shadow:var(--shadow)}
+  .gate svg{width:56px;height:56px;stroke:var(--indigo);margin-bottom:12px}
+  .gate b{display:block;font-size:19px;font-weight:900;margin-bottom:8px}
+  .gate span{color:var(--muted);font-size:14px;font-weight:600;line-height:1.9}
+  .offline{margin-top:12px;display:none;align-items:center;gap:8px;background:#fee2e2;
+    border:1px solid #dc262655;color:#991b1b;border-radius:12px;padding:9px 12px;
+    font-size:12.5px;font-weight:800}
+  .offline.show{display:flex}
+  .scope-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+  .scope-row button{min-height:52px;border-radius:14px;border:1.5px solid #d7daf3;
+    background:#fff;color:#334155;font-size:14.5px;font-weight:900;font-family:inherit}
+  .scope-row button.on{background:linear-gradient(145deg,var(--indigo2),var(--indigo));
+    color:#fff;border-color:transparent}
+  .reason{width:100%;margin-top:12px;min-height:50px;border:2px solid #e2e8f0;
+    border-radius:13px;padding:10px 13px;font-size:15px;font-family:inherit;outline:none}
+  .reason:focus{border-color:var(--indigo2)}
+  .btn-go:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -161,41 +180,48 @@
   <defs>
     <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 15.3c1.6.7 2.7 2.2 3.1 4.7"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></symbol>
-    <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4M10 3v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.5V3"/><path d="M7.5 14h9"/></symbol>
     <symbol id="i-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M3 12h11M10 7l5 5-5 5"/></symbol>
     <symbol id="i-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M21 12H10M14 7l-5 5 5 5"/></symbol>
     <symbol id="i-absent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7"/></symbol>
     <symbol id="i-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></symbol>
     <symbol id="i-empty" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.2" r="1.4" fill="currentColor"/></symbol>
   </defs>
 </svg>
 
+<div id="gate" class="gate">
+  <svg><use href="#i-lock"/></svg>
+  <b id="gateTitle">جارٍ التحقق…</b>
+  <span id="gateText">لحظة واحدة</span>
+</div>
+
+<div id="app" style="display:none">
 <header class="top">
   <div class="logo"><svg><use href="#i-users"/></svg></div>
   <div>
     <h1>حضور اليوم</h1>
-    <div class="date">الأربعاء، 30 ديسمبر 2026 · كشف تحضير الأجانب</div>
+    <div class="date" id="dateLine"></div>
   </div>
 </header>
 
-<div class="trial"><svg><use href="#i-flask"/></svg>نسخة تجريبية — بيانات وهمية، غير مربوطة بالبوت</div>
+<div class="offline" id="offlineBar">برنامج الكمبيوتر غير متصل الآن، فلا تسجيل حتى يتصل. حدّث الصفحة بعد فتحه.</div>
 
 <section class="summary" aria-label="ملخص حضور اليوم">
-  <div class="sum-head"><b>نسبة الحضور اليوم</b><span class="pct" id="pct"><bdi>60%</bdi></span></div>
+  <div class="sum-head"><b>نسبة الحضور اليوم</b><span class="pct" id="pct"><bdi>0%</bdi></span></div>
   <div class="bar" role="img" id="barWrap" aria-label="نسبة الحضور"><i id="barFill"></i></div>
   <div class="counts">
-    <div class="count g"><b id="cPresent">6</b><span>حاضر</span></div>
-    <div class="count o"><b id="cLate">2</b><span>متأخر</span></div>
-    <div class="count r"><b id="cAbsent">4</b><span>لم يحضر</span></div>
+    <div class="count g"><b id="cPresent">0</b><span>حاضر</span></div>
+    <div class="count o"><b id="cLate">0</b><span>متأخر</span></div>
+    <div class="count r"><b id="cAbsent">0</b><span>لم يحضر</span></div>
   </div>
 </section>
 
 <nav class="pages" id="pages" aria-label="صفحات الحضور">
-  <button data-page="entry" class="on"><svg><use href="#i-enter"/></svg>الدخول <span class="n" id="nEntry">4</span></button>
-  <button data-page="exit"><svg><use href="#i-exit"/></svg>الخروج <span class="n" id="nExit">4</span></button>
-  <button data-page="done"><svg><use href="#i-done"/></svg>انتهى <span class="n" id="nDone">2</span></button>
+  <button data-page="entry" class="on"><svg><use href="#i-enter"/></svg>الدخول <span class="n" id="nEntry">0</span></button>
+  <button data-page="exit"><svg><use href="#i-exit"/></svg>الخروج <span class="n" id="nExit">0</span></button>
+  <button data-page="done"><svg><use href="#i-done"/></svg>انتهى <span class="n" id="nDone">0</span></button>
 </nav>
-<p class="page-hint" id="pageHint">من لم يُسجَّل دخولهم بعد — سجّل دخول العامل فيختفي وينتقل لصفحة الخروج</p>
+<p class="page-hint" id="pageHint"></p>
 
 <div class="search-wrap">
   <svg><use href="#i-search"/></svg>
@@ -210,8 +236,8 @@
 
 <main class="list" id="list"></main>
 <p class="foot">كل عامل يظهر في صفحة واحدة فقط: الدخول ثم الخروج ثم انتهى، وعامل الشفتين يرجع بعد خروج الظهر لصفحة الدخول للفترة الثانية.<br>
-شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. وقت التسجيل المعتمد هو وقت الخادم عند وصول العملية للبوت، لا وقت الجوال.</p>
-<div class="payload" id="payload"></div>
+شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. لا يُقال «تم» إلا بعد حفظ البرنامج على الكمبيوتر وتأكيده.</p>
+</div>
 
 <div class="toast" id="toast" role="status">
   <span class="tic" id="toastIcon"><svg><use href="#i-done"/></svg></span>
@@ -226,197 +252,309 @@
 </div>
 
 <script>
-/* وقت تجريبي ثابت للعرض: 16:40 */
-const NOW_MIN = 16*60+40, NOW_TXT = "16:40";
-/* page: entry=بانتظار الدخول، exit=داخل بانتظار الخروج، done=انتهى (خرج/غائب) */
-const WORKERS=[
- {id:1001,name:"عامل تجريبي أ",shift:1,page:"exit", period:1,entered:true, inAt:"12:02",outAt:"",absent:false,late:false},
- {id:1002,name:"عامل تجريبي ب",shift:2,page:"exit", period:1,entered:true, inAt:"09:04",outAt:"",absent:false,late:false},
- {id:1003,name:"عامل تجريبي ج",shift:2,page:"entry",period:2,entered:true, inAt:"",     outAt:"12:01",absent:false,late:false},
- {id:1004,name:"عامل تجريبي د",shift:1,page:"exit", period:1,entered:true, inAt:"12:27",outAt:"",absent:false,late:true},
- {id:1005,name:"عامل تجريبي هـ",shift:2,page:"entry",period:1,entered:false,inAt:"",    outAt:"",absent:false,late:false},
- {id:1006,name:"عامل تجريبي و",shift:1,page:"entry",period:1,entered:false,inAt:"",    outAt:"",absent:false,late:false},
- {id:1007,name:"عامل تجريبي ز",shift:2,page:"done", period:1,entered:false,inAt:"",    outAt:"",absent:true, late:false},
- {id:1008,name:"عامل تجريبي ح",shift:1,page:"done", period:1,entered:true, inAt:"12:00",outAt:"23:58",absent:false,late:false},
- {id:1009,name:"عامل تجريبي ط",shift:2,page:"exit", period:2,entered:true, inAt:"16:19",outAt:"",absent:false,late:true},
- {id:1010,name:"عامل تجريبي ي",shift:1,page:"entry",period:1,entered:false,inAt:"",    outAt:"",absent:false,late:false}
-];
-const ACT={entry:"دخول",exit:"خروج",absent:"غياب"};
-const ICON={entry:"#i-enter",exit:"#i-exit",absent:"#i-absent"};
-const HINT={
- entry:"من لم يُسجَّل دخولهم بعد — سجّل دخول العامل فيختفي وينتقل لصفحة الخروج",
- exit:"الداخلون الآن بانتظار الخروج — سجّل خروج العامل فيختفي وينتقل لصفحة انتهى",
- done:"من انتهى يومهم: خرجوا والغائبون، للمراجعة فقط"
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const INIT_DATA = tg ? (tg.initData || "") : "";
+const $ = id => document.getElementById(id);
+const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع"};
+const ICON = {entry:"#i-enter", exit:"#i-exit", absent:"#i-absent", undo:"#i-done"};
+const HINT = {
+  entry:"من لم يُسجَّل دخولهم بعد — سجّل دخول العامل فيختفي وينتقل لصفحة الخروج",
+  exit:"الداخلون الآن بانتظار الخروج — سجّل خروج العامل فيختفي وينتقل لصفحة انتهى",
+  done:"من انتهى يومهم: خرجوا والغائبون، للمراجعة فقط"
 };
-const EMPTY={
- entry:["الكل دخل","لا عامل بانتظار الدخول — انتقل لصفحة الخروج لمتابعة الداخلين"],
- exit:["لا أحد بالداخل","كل من دخل خرج، أو لم يُسجَّل دخول أحد بعد"],
- done:["لا أحد انتهى بعد","من يخرج أو يُسجَّل غائباً سيظهر هنا"]
+const EMPTY = {
+  entry:["الكل دخل","لا عامل بانتظار الدخول — انتقل لصفحة الخروج لمتابعة الداخلين"],
+  exit:["لا أحد بالداخل","كل من دخل خرج، أو لم يُسجَّل دخول أحد بعد"],
+  done:["لا أحد انتهى بعد","من يخرج أو يُسجَّل غائباً سيظهر هنا"]
 };
-let page="entry", shiftF="all", current=null, undoState=null, toastTimer=null;
-const tg=window.Telegram&&window.Telegram.WebApp;
-if(tg){tg.ready();tg.expand();}
-const $=id=>document.getElementById(id);
-const shiftTxt=s=>s===1?'شفت واحد':'شفتان';
-function toMin(t){const[a,b]=t.split(':').map(Number);return a*60+b;}
-function durationTxt(inAt){
-  let d=NOW_MIN-toMin(inAt); if(d<0)d+=1440;
-  const h=Math.floor(d/60), m=d%60;
-  if(d===0)return 'دخل الآن';
-  if(h)return `بالداخل ${h}:${String(m).padStart(2,'0')}`;
-  return `${m} دقيقة بالداخل`;
-}
-function periodStart(w){return w.shift===1?12*60:(w.period===2?16*60:9*60);}
+let WORKERS = [], page = "entry", shiftF = "all", pcOnline = false;
+let current = null, undoInfo = null, toastTimer = null, busy = false;
 
-function summary(){
-  const present=WORKERS.filter(w=>w.entered).length;
-  const late=WORKERS.filter(w=>w.late).length;
-  const notYet=WORKERS.filter(w=>!w.entered).length;
-  const pct=Math.round(present/WORKERS.length*100);
-  $('cPresent').textContent=present; $('cLate').textContent=late; $('cAbsent').textContent=notYet;
-  $('pct').innerHTML='<bdi>'+pct+'%</bdi>'; $('barFill').style.width=pct+'%';
-  $('nEntry').textContent=WORKERS.filter(w=>w.page==='entry').length;
-  $('nExit').textContent=WORKERS.filter(w=>w.page==='exit').length;
-  $('nDone').textContent=WORKERS.filter(w=>w.page==='done').length;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,
+  c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function shiftTxt(s){return s===1?"شفت واحد":(s===2?"شفتان":"لم يُحدد شفته");}
+const API_BASE =
+  "https://uobwbzunqwssjsgrojyb.supabase.co/functions/v1/mwzfeen2-attendance/";
+async function api(path, body){
+  const r = await fetch(API_BASE + path, {method:"POST",
+    headers:{"content-type":"application/json"},
+    body: JSON.stringify(Object.assign({initData: INIT_DATA}, body||{}))});
+  let data = null;
+  try { data = await r.json(); } catch(e) {}
+  return {status: r.status, data: data};
 }
-
-function rowHTML(w){
-  const badge=(w.shift===2&&w.period===2&&w.page==='entry')?'<span class="p2">الفترة الثانية</span>':'';
-  let meta=shiftTxt(w.shift), chip='', acts='';
-  if(w.page==='entry'){
-    if(w.period===2) meta+=` · خرج ظهراً <bdi>${w.outAt}</bdi>`;
-    acts=`<button class="a-entry" data-a="entry" aria-label="دخول ${w.name}"><svg><use href="#i-enter"/></svg>دخول</button>
-          <button class="a-absent" data-a="absent" aria-label="غياب ${w.name}"><svg><use href="#i-absent"/></svg>غياب</button>`;
-  }else if(w.page==='exit'){
-    meta+=` · دخل <bdi>${w.inAt}</bdi> · <span class="dur">${durationTxt(w.inAt)}</span>`+(w.late?' · <span class="late">متأخر</span>':'');
-    acts=`<button class="a-exit wide" data-a="exit" aria-label="خروج ${w.name}"><svg><use href="#i-exit"/></svg>خروج</button>`;
-  }else if(w.absent){
-    meta+=' · لم يحضر اليوم';
-    chip='<span class="st st-absent">غائب</span>';
-  }else{
-    meta+=` · دخل <bdi>${w.inAt}</bdi> · خرج <bdi>${w.outAt}</bdi>`+(w.late?' · <span class="late">متأخر</span>':'');
-    chip='<span class="st st-out">خرج</span>';
+function showGate(title, text){
+  $("app").style.display = "none";
+  $("gate").style.display = "";
+  $("gateTitle").textContent = title;
+  $("gateText").textContent = text;
+}
+async function loadState(first){
+  if (!INIT_DATA) {
+    showGate("هذه الصفحة للمشرفين المصرح لهم فقط",
+      "افتحها من زر «📱 صفحة الحضور» داخل بوت موظفين 2.");
+    return;
   }
-  const cls=w.page==='done'?(w.absent?'pg-done-absent':'pg-done-out'):'pg-'+w.page;
-  return {cls,html:`<span class="num"><bdi>${w.id}</bdi></span>
-    <span class="info"><span class="name"><span class="nm">${w.name}</span>${badge}</span>
-    <span class="meta" style="display:block">${meta}</span></span>
-    ${chip}${acts?`<span class="acts">${acts}</span>`:''}`};
+  let res;
+  try { res = await api("api/state"); }
+  catch(e) {
+    if (first) showGate("تعذر الاتصال بالخدمة", "تحقق من النت ثم أعد فتح الصفحة.");
+    return;
+  }
+  if (res.status === 403) {
+    showGate("هذه الصفحة للمشرفين المصرح لهم فقط",
+      "صلاحيتها يمنحها المدير من البوت.");
+    return;
+  }
+  if (!res.data || !res.data.ok) {
+    if (first) showGate("برنامج الكمبيوتر غير متصل بعد",
+      (res.data && res.data.message) || "افتح البرنامج ثم أعد فتح الصفحة.");
+    return;
+  }
+  WORKERS = res.data.workers || [];
+  pcOnline = !!res.data.pc_online;
+  $("gate").style.display = "none";
+  $("app").style.display = "";
+  $("dateLine").textContent = res.data.date_label || "";
+  $("offlineBar").classList.toggle("show", !pcOnline);
+  render();
 }
-
+function summary(){
+  const present = WORKERS.filter(w=>w.entered).length;
+  const late = WORKERS.filter(w=>w.late).length;
+  const notYet = WORKERS.filter(w=>!w.entered).length;
+  const pct = WORKERS.length ? Math.round(present/WORKERS.length*100) : 0;
+  $("cPresent").textContent = present;
+  $("cLate").textContent = late;
+  $("cAbsent").textContent = notYet;
+  $("pct").innerHTML = "<bdi>"+pct+"%</bdi>";
+  $("barFill").style.width = pct+"%";
+  $("nEntry").textContent = WORKERS.filter(w=>w.page==="entry").length;
+  $("nExit").textContent = WORKERS.filter(w=>w.page==="exit").length;
+  $("nDone").textContent = WORKERS.filter(w=>w.page==="done").length;
+}
+function rowHTML(w){
+  const badge = (w.shift===2 && w.period===2 && w.page==="entry")
+    ? '<span class="p2">الفترة الثانية</span>' : "";
+  const absentBadge = (w.page==="entry" && w.absent_scope==="morning")
+    ? '<span class="p2">غائب صباحاً</span>' : "";
+  let meta = shiftTxt(w.shift), chip = "", acts = "";
+  if (w.page === "entry") {
+    if (w.period === 2 && w.out_at) meta += " · خرج ظهراً <bdi>"+esc(w.out_at)+"</bdi>";
+    if (w.status_text) meta += " · " + esc(w.status_text);
+    acts = '<button class="a-entry" data-a="entry" aria-label="دخول '+esc(w.name)+'"><svg><use href="#i-enter"/></svg>دخول</button>' +
+           '<button class="a-absent" data-a="absent" aria-label="غياب '+esc(w.name)+'"><svg><use href="#i-absent"/></svg>غياب</button>';
+  } else if (w.page === "exit") {
+    meta += " · دخل <bdi>"+esc(w.in_at||"")+"</bdi>" +
+      (w.late ? ' · <span class="late">متأخر</span>' : "") +
+      (w.day_label ? " · " + esc(w.day_label) : "");
+    acts = '<button class="a-exit wide" data-a="exit" aria-label="خروج '+esc(w.name)+'"><svg><use href="#i-exit"/></svg>خروج</button>';
+  } else {
+    meta += " · " + esc(w.status_text || "");
+    if (w.in_at) meta += " · دخل <bdi>"+esc(w.in_at)+"</bdi>";
+    if (w.out_at) meta += " · خرج <bdi>"+esc(w.out_at)+"</bdi>";
+    if (w.late) meta += ' · <span class="late">متأخر</span>';
+    chip = w.absent
+      ? '<span class="st st-absent">غائب</span>'
+      : '<span class="st st-out">'+esc(w.chip_text||"خرج")+'</span>';
+  }
+  const cls = w.page==="done" ? (w.absent?"pg-done-absent":"pg-done-out") : "pg-"+w.page;
+  return {cls: cls, html:
+    '<span class="num"><bdi>'+w.id+'</bdi></span>' +
+    '<span class="info"><span class="name"><span class="nm">'+esc(w.name)+'</span>'+badge+absentBadge+'</span>' +
+    '<span class="meta" style="display:block">'+meta+'</span></span>' +
+    chip + (acts ? '<span class="acts">'+acts+'</span>' : "")};
+}
 function render(){
   summary();
-  $('pageHint').textContent=HINT[page];
-  const q=$('q').value.trim(), list=$('list'); list.innerHTML='';
-  const rows=WORKERS.filter(w=>w.page===page&&(shiftF==="all"||w.shift==shiftF)&&(!q||w.name.includes(q)||String(w.id).includes(q)));
-  if(!rows.length){
-    const e=q?["لا عامل يطابق بحثك","جرّب رقماً آخر أو امسح البحث والتصفية"]:EMPTY[page];
-    list.innerHTML=`<div class="empty"><svg><use href="#i-empty"/></svg><b>${e[0]}</b><span>${e[1]}</span></div>`;
+  $("pageHint").textContent = HINT[page];
+  const q = $("q").value.trim(), list = $("list");
+  list.innerHTML = "";
+  const rows = WORKERS.filter(w => w.page===page &&
+    (shiftF==="all" || String(w.shift)===shiftF) &&
+    (!q || w.name.includes(q) || String(w.id).includes(q)));
+  if (!rows.length) {
+    const e = q ? ["لا عامل يطابق بحثك","جرّب رقماً آخر أو امسح البحث والتصفية"] : EMPTY[page];
+    list.innerHTML = '<div class="empty"><svg><use href="#i-empty"/></svg><b>'+e[0]+'</b><span>'+e[1]+'</span></div>';
     return;
   }
   rows.forEach((w,i)=>{
-    const r=rowHTML(w);
-    const d=document.createElement('article');
-    d.className='row '+r.cls; d.dataset.id=w.id; d.style.animationDelay=(i*40)+'ms';
-    d.innerHTML=r.html;
-    d.querySelectorAll('.acts button').forEach(b=>b.onclick=()=>askConfirm(w,b.dataset.a));
+    const r = rowHTML(w);
+    const d = document.createElement("article");
+    d.className = "row " + r.cls;
+    d.dataset.id = w.id;
+    d.style.animationDelay = (i*40)+"ms";
+    d.innerHTML = r.html;
+    d.querySelectorAll(".acts button").forEach(b =>
+      b.onclick = ()=>askConfirm(w, b.dataset.a));
     list.appendChild(d);
   });
 }
-
 function destination(w,a){
-  if(a==='entry')return 'صفحة الخروج';
-  if(a==='absent')return 'صفحة انتهى';
-  if(a==='exit'&&w.shift===2&&w.period===1)return 'صفحة الدخول للفترة الثانية';
-  return 'صفحة انتهى';
+  if (a==="entry") return "صفحة الخروج";
+  if (a==="absent") return "صفحة انتهى";
+  if (a==="exit" && w.shift===2 && w.period===1)
+    return "صفحة الدخول للفترة الثانية";
+  return "صفحة انتهى";
 }
+let confirmChoice = {};
 function askConfirm(w,a){
-  current=w;
-  $('sheetBody').innerHTML=`<div class="confirm-box">
-    <div class="confirm-ic a-${a}"><svg><use href="${ICON[a]}"/></svg></div>
-    <p>تسجيل <span>${ACT[a]}</span> للعامل<br>${w.name} <bdi>(${w.id})</bdi>؟</p>
-    <p class="sub">${shiftTxt(w.shift)}${w.shift===2&&w.period===2?' · الفترة الثانية':''}<br>
-    سيختفي من هذه الصفحة وينتقل إلى ${destination(w,a)}</p>
-    <div class="confirm-row">
-      <button class="btn-back" id="back">رجوع</button>
-      <button class="btn-go" id="go">تأكيد ${ACT[a]}</button>
-    </div></div>`;
-  $('back').onclick=closeSheet;
-  $('go').onclick=()=>apply(a);
-  $('scrim').classList.add('open'); $('sheet').classList.add('open');
-}
-function closeSheet(){$('scrim').classList.remove('open');$('sheet').classList.remove('open');}
-
-function apply(a){
-  const w=current, prev=JSON.parse(JSON.stringify(w)), fromPage=page;
-  closeSheet();
-  const row=document.querySelector(`.row[data-id="${w.id}"]`);
-  const finish=()=>{
-    let msg='';
-    if(a==='entry'){
-      w.page='exit'; w.entered=true; w.inAt=NOW_TXT;
-      if(NOW_MIN>periodStart(w)+10)w.late=true;
-      msg=`تم دخول ${w.name} — انتقل لصفحة الخروج`;
-    }else if(a==='absent'){
-      w.page='done'; w.absent=true;
-      msg=`سُجّل ${w.name} غائباً — انتقل لصفحة انتهى`;
-    }else if(a==='exit'&&w.shift===2&&w.period===1){
-      w.page='entry'; w.period=2; w.outAt=NOW_TXT; w.inAt='';
-      msg=`تم خروج ${w.name} من الفترة الأولى — رجع لصفحة الدخول للفترة الثانية`;
-    }else{
-      w.page='done'; w.outAt=NOW_TXT;
-      msg=`تم خروج ${w.name} — انتقل لصفحة انتهى`;
-    }
-    undoState={prev,fromPage};
-    render();
-    showToast(msg,a,true);
-    const payload={v:1,request_id:'trial-'+Date.now(),action:a,worker_id:w.id,client_time:new Date().toISOString()};
-    if(tg&&tg.sendData){tg.sendData(JSON.stringify(payload));}
-    else{const p=$('payload');p.style.display='block';p.textContent='الحمولة التي كانت ستصل البوت: '+JSON.stringify(payload);}
+  if (!pcOnline) {
+    showToast("برنامج الكمبيوتر غير متصل، فلا تسجيل الآن.", a, false);
+    return;
+  }
+  current = w;
+  confirmChoice = {};
+  let extra = "";
+  if (a==="absent" && w.shift===2 && w.period===1 && !w.entered) {
+    confirmChoice.absent_scope = "morning";
+    extra = '<div class="scope-row" id="scopeRow">' +
+      '<button data-scope="morning" class="on">غياب صباحي فقط</button>' +
+      '<button data-scope="full">غياب اليوم كاملاً</button></div>';
+  } else if (a==="absent" && w.shift===2 && w.period===2) {
+    confirmChoice.absent_scope = "evening";
+  } else if (a==="absent") {
+    confirmChoice.absent_scope = "full";
+  }
+  if (a==="entry" && !w.shift) {
+    confirmChoice.set_shift = 1;
+    extra += '<div class="scope-row" id="shiftRow">' +
+      '<button data-shift="1" class="on">شفت واحد</button>' +
+      '<button data-shift="2">شفتان</button></div>' +
+      '<p class="sub">لم يُحدد شفته بعد: اختر شفته فيُحفظ ويُسجل دخوله</p>';
+  }
+  if (a==="exit" && w.early_exit) {
+    extra += '<input class="reason" id="reasonInput" type="text" ' +
+      'placeholder="خرج قبل انتهاء دوامه — اكتب السبب (اختياري)">';
+  }
+  $("sheetBody").innerHTML =
+    '<div class="confirm-box">' +
+    '<div class="confirm-ic a-'+a+'"><svg><use href="'+ICON[a]+'"/></svg></div>' +
+    '<p>تسجيل <span>'+ACT[a]+'</span> للعامل<br>'+esc(w.name)+' <bdi>('+w.id+')</bdi>؟</p>' +
+    '<p class="sub">'+shiftTxt(w.shift)+
+      (w.shift===2 && w.period===2 ? " · الفترة الثانية" : "")+
+      '<br>سيختفي من هذه الصفحة وينتقل إلى '+destination(w,a)+'</p>' +
+    extra +
+    '<div class="confirm-row">' +
+      '<button class="btn-back" id="back">رجوع</button>' +
+      '<button class="btn-go" id="go">تأكيد '+ACT[a]+'</button>' +
+    '</div></div>';
+  const scopeRow = $("scopeRow");
+  if (scopeRow) scopeRow.onclick = e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    scopeRow.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    confirmChoice.absent_scope = b.dataset.scope;
   };
-  if(row){
-    row.style.height=row.offsetHeight+'px';
-    requestAnimationFrame(()=>{row.classList.add('leaving');
-      row.style.height='0';row.style.paddingTop='0';row.style.paddingBottom='0';row.style.marginTop='-7px';});
-    setTimeout(finish,480);
-  }else finish();
+  const shiftRow = $("shiftRow");
+  if (shiftRow) shiftRow.onclick = e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    shiftRow.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    confirmChoice.set_shift = Number(b.dataset.shift);
+  };
+  $("back").onclick = closeSheet;
+  $("go").onclick = ()=>submitOp(w, a);
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
 }
-
-function showToast(msg,a,withUndo){
-  $('toastText').innerHTML=msg+'<small>اضغط «تراجع» إن كانت الضغطة خاطئة</small>';
-  $('toastIcon').innerHTML=`<svg><use href="${ICON[a]||'#i-done'}"/></svg>`;
-  $('toastUndo').style.display=withUndo?'':'none';
-  $('toast').classList.add('show');
+function closeSheet(){
+  $("scrim").classList.remove("open");
+  $("sheet").classList.remove("open");
+}
+function newRequestId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "r"+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+}
+async function submitOp(w, a, undoOf){
+  if (busy) return;
+  busy = true;
+  const go = $("go");
+  if (go) { go.disabled = true; go.textContent = "جارٍ التسجيل…"; }
+  const requestId = newRequestId();
+  const reasonEl = $("reasonInput");
+  const body = {request_id: requestId, action: a, worker_id: w.id,
+    absent_scope: confirmChoice.absent_scope || "",
+    set_shift: confirmChoice.set_shift || 0,
+    reason: reasonEl ? reasonEl.value.trim() : "",
+    undo_of: undoOf || ""};
+  let res = null;
+  try { res = await api("api/op", body); } catch(e) {}
+  if (!res || !res.data || !res.data.ok) {
+    busy = false;
+    closeSheet();
+    showToast((res && res.data && res.data.message) ||
+      "تعذر إرسال العملية، لم يُسجل شيء. أعد المحاولة.", a, false);
+    return;
+  }
+  // انتظار تأكيد برنامج الكمبيوتر: لا «تم» قبل حفظه المتحقق
+  const deadline = Date.now() + 45000;
+  while (Date.now() < deadline) {
+    await new Promise(r=>setTimeout(r, 900));
+    let st = null;
+    try { st = await api("api/op-status", {request_id: requestId}); }
+    catch(e) {}
+    const op = st && st.data && st.data.op;
+    if (op && (op.status==="done" || op.status==="failed")) {
+      busy = false;
+      closeSheet();
+      const result = op.result || {};
+      if (op.status==="done" && result.ok) {
+        undoInfo = (a!=="undo" && result.undoable)
+          ? {worker: w, request_id: requestId} : null;
+        showToast(result.message || ("تم تسجيل "+ACT[a]+" "+w.name),
+                  a, !!undoInfo);
+      } else {
+        undoInfo = null;
+        showToast(result.message || "لم يُسجل شيء.", a, false);
+      }
+      loadState(false);
+      return;
+    }
+  }
+  busy = false;
+  closeSheet();
+  showToast("لم يصل تأكيد البرنامج بعد، فلا تعيد التسجيل. حدّث الصفحة بعد قليل لترى الحالة.", a, false);
+  loadState(false);
+}
+function showToast(msg, a, withUndo){
+  $("toastText").innerHTML = esc(msg) +
+    (withUndo ? "<small>اضغط «تراجع» إن كانت الضغطة خاطئة</small>" : "");
+  $("toastIcon").innerHTML = '<svg><use href="'+(ICON[a]||"#i-done")+'"/></svg>';
+  $("toastUndo").style.display = withUndo ? "" : "none";
+  $("toast").classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),7000);
+  toastTimer = setTimeout(()=>$("toast").classList.remove("show"), 8000);
 }
-$('toastUndo').onclick=()=>{
-  if(!undoState)return;
-  const i=WORKERS.findIndex(w=>w.id===undoState.prev.id);
-  WORKERS[i]=undoState.prev;
-  page=undoState.fromPage;
-  document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('on',b.dataset.page===page));
-  undoState=null;
+$("toastUndo").onclick = ()=>{
+  if (!undoInfo || busy) return;
+  const info = undoInfo;
+  undoInfo = null;
+  $("toast").classList.remove("show");
+  confirmChoice = {};
+  submitOp(info.worker, "undo", info.request_id);
+};
+$("scrim").onclick = closeSheet;
+$("q").oninput = render;
+$("pages").onclick = e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#pages button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  page = b.dataset.page;
   render();
-  $('toastText').innerHTML='تم التراجع — رجع العامل لصفحته السابقة';
-  $('toastUndo').style.display='none';
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500);
 };
-
-$('scrim').onclick=closeSheet;
-$('q').oninput=render;
-$('pages').onclick=e=>{
-  const b=e.target.closest('button'); if(!b)return;
-  document.querySelectorAll('#pages button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); page=b.dataset.page; render();
+$("shifts").onclick = e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#shifts button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  shiftF = b.dataset.f;
+  render();
 };
-$('shifts').onclick=e=>{
-  const b=e.target.closest('button'); if(!b)return;
-  document.querySelectorAll('#shifts button').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on'); shiftF=b.dataset.f; render();
-};
-render();
+loadState(true);
+setInterval(()=>{ if (!busy) loadState(false); }, 15000);
 </script>
+
 </body>
 </html>
