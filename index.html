@@ -37,7 +37,7 @@
     background:linear-gradient(90deg,var(--emerald),#34d399 70%,#a3e635);
     transition:width .8s cubic-bezier(.22,1,.36,1)}
   .counts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
-  .count{border-radius:13px;padding:8px 2px}
+  .count{border-radius:13px;padding:8px 2px;font-family:inherit;cursor:pointer;width:100%}
   .count b{display:block;font-size:21px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
   .count span{font-size:11.5px;font-weight:800}
   .count.g{background:#d1fae5;color:#065f46}.count.o{background:#fef3c7;color:#92400e}.count.r{background:#fee2e2;color:#991b1b}
@@ -178,12 +178,12 @@
   .dash-counts div{background:#ffffff1c;border-radius:12px;padding:7px 2px}
   .dash-counts b{display:block;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
   .dash-counts span{font-size:10.5px;font-weight:800;color:#c7d2fe}
-  .hourly{display:flex;align-items:flex-end;gap:5px;height:86px;margin-top:13px;direction:ltr}
-  .hourly .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+  .hourly{display:flex;align-items:flex-end;gap:4px;height:86px;margin-top:13px;direction:ltr;overflow:hidden;width:100%}
+  .hourly .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;overflow:hidden}
   .hourly .col i{display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;min-height:4px;
     background:linear-gradient(180deg,#a78bfa,var(--indigo2))}
   .hourly .col b{font-size:10px;font-variant-numeric:tabular-nums}
-  .hourly .col span{font-size:9.5px;color:#c7d2fe;font-variant-numeric:tabular-nums}
+  .hourly .col span{font-size:9px;color:#c7d2fe;font-variant-numeric:tabular-nums;white-space:nowrap}
   .next-exit{margin-top:12px;background:#ffffff14;border:1px solid #ffffff2e;border-radius:14px;
     padding:10px 12px;display:flex;align-items:center;gap:10px}
   .next-exit .ne-info{flex:1;min-width:0}
@@ -291,9 +291,9 @@
   <div class="sum-head"><b>نسبة الحضور اليوم</b><span class="pct" id="pct"><bdi>0%</bdi></span></div>
   <div class="bar" role="img" id="barWrap" aria-label="نسبة الحضور"><i id="barFill"></i></div>
   <div class="counts">
-    <div class="count g"><b id="cPresent">0</b><span>حاضر</span></div>
-    <div class="count o"><b id="cLate">0</b><span>متأخر</span></div>
-    <div class="count r"><b id="cAbsent">0</b><span>لم يحضر</span></div>
+    <button type="button" class="count g" id="statPresent"><b id="cPresent">0</b><span>حاضر</span></button>
+    <button type="button" class="count o" id="statLate"><b id="cLate">0</b><span>متأخر</span></button>
+    <button type="button" class="count r" id="statAbsent"><b id="cAbsent">0</b><span>لم يحضر</span></button>
   </div>
 </section>
 
@@ -386,8 +386,8 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const INIT_DATA = tg ? (tg.initData || "") : "";
 const $ = id => document.getElementById(id);
-const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع", note:"ملاحظة"};
-const ICON = {entry:"#i-enter", exit:"#i-exit", absent:"#i-absent", undo:"#i-done", note:"#i-done"};
+const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع", note:"ملاحظة", cancel_last:"إلغاء آخر تحضيرة"};
+const ICON = {entry:"#i-enter", exit:"#i-exit", absent:"#i-absent", undo:"#i-done", note:"#i-done", cancel_last:"#i-absent"};
 const QUEUE_KEY = "mwzfeen2_offline_queue_v1";
 const QUICK_KEY = "mwzfeen2_quick_mode_v1";
 const HINT = {
@@ -524,7 +524,8 @@ function renderDashboard(){
   $("dDone").textContent = done;
   $("dAbsent").textContent = absent;
   $("dLeave").textContent = d.leave != null ? d.leave : 0;
-  const hourly = Array.isArray(d.hourly) ? d.hourly : [];
+  const hourly = (Array.isArray(d.hourly) ? d.hourly : [])
+    .filter(x=>Number(x.count) > 0);
   const max = Math.max(1, ...hourly.map(x=>Number(x.count) || 0));
   $("hourly").innerHTML = hourly.length ? hourly.map(x=>{
     const c = Number(x.count) || 0;
@@ -683,6 +684,37 @@ function listHTML(items, empty){
   return items.map(it=>'<div class="citem"><span class="ci"><small>' +
     esc(textOf(it)) + '</small></span></div>').join("");
 }
+function openStatList(kind){
+  const defs = {
+    present: ["الحاضرون", w=>w.entered],
+    late: ["المتأخرون", w=>w.late],
+    absent: ["من لم يحضر", w=>!w.entered]};
+  const def = defs[kind] || defs.present;
+  const rows = WORKERS.filter(def[1]);
+  $("sheetBody").innerHTML =
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:9px">' +
+      def[0] + ' (' + rows.length + ')</h3>' +
+    (rows.length ? rows.map(w=>
+      '<button class="citem stat-row" data-id="' + w.id + '">' +
+      '<span class="ci"><b>' + esc(w.name) + '</b><small>رقم ' + w.id +
+      ' · ' + shiftTxt(w.shift) +
+      (w.in_at ? ' · دخل ' + esc(w.in_at) : '') +
+      (w.out_at ? ' · خرج ' + esc(w.out_at) : '') +
+      (w.status_text ? ' · ' + esc(w.status_text) : '') +
+      '</small></span></button>').join("")
+      : '<p class="none">لا أحد في هذه الخانة الآن</p>') +
+    '<div class="sheet-actions"><button class="btn-back one" ' +
+      'id="statClose">إغلاق</button></div>';
+  $("sheetBody").querySelectorAll(".stat-row").forEach(b=>{
+    b.onclick = ()=>{
+      const w = WORKERS.find(x=>String(x.id) === b.dataset.id);
+      if (w) openWorker(w);
+    };
+  });
+  $("statClose").onclick = closeSheet;
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+}
 function openWorker(w){
   const detail = w.detail || {};
   const month = Array.isArray(detail.month) ? detail.month : [];
@@ -705,6 +737,10 @@ function openWorker(w){
       (w.out_at ? '<span>خرج <bdi>' + esc(w.out_at) + '</bdi></span>' : "") +
       (w.late ? '<span class="amber">متأخر</span>' : "") +
     '</div></div>' +
+    (w.last_op ? '<div class="sheet-actions" style="margin-top:11px">' +
+      '<button class="btn-back one" id="wCancelLast" ' +
+      'style="color:#b91c1c;border-color:#fecaca">إلغاء آخر تحضيرة (' +
+      esc(w.last_op) + ')</button></div>' : "") +
     '<div class="wsec"><h3>خريطة الشهر</h3>' +
     (month.length
       ? '<div class="month" id="monthMap">' + month.map((d,i)=>
@@ -742,6 +778,8 @@ function openWorker(w){
     confirmChoice = {note: text};
     submitOp(w, "note");
   };
+  if ($("wCancelLast")) $("wCancelLast").onclick =
+    ()=>askConfirm(w, "cancel_last");
   if ($("wEntry")) $("wEntry").onclick = ()=>actOn(w, "entry");
   if ($("wAbsent")) $("wAbsent").onclick = ()=>actOn(w, "absent");
   if ($("wExit")) $("wExit").onclick = ()=>actOn(w, "exit");
@@ -769,8 +807,9 @@ function openDayNote(){
   $("scrim").classList.add("open");
   $("sheet").classList.add("open");
 }
-let scanStream = null, scanTimer = null;
+let scanStream = null, scanTimer = null, scanGen = 0;
 function stopScan(){
+  scanGen++;
   if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
   if (scanStream) {
     scanStream.getTracks().forEach(t=>t.stop());
@@ -824,23 +863,98 @@ async function startCamera(){
   if (!video) { stopScan(); return; }
   video.srcObject = scanStream;
   await video.play().catch(()=>{});
-  // قراءة الرقم المطبوع فقط بنص الكاميرا إن توفرت في الجهاز.
-  if (!("TextDetector" in window)) {
-    msg.textContent = "قراءة الرقم بالكاميرا غير متاحة في هذا الجهاز، " +
-      "اكتب الرقم المطبوع يدوياً بالأسفل.";
+  msg.textContent = "وجّه الكاميرا إلى الرقم المطبوع على البطاقة " +
+    "داخل الإطار الأخضر…";
+  // قراءة الرقم المطبوع فقط: بنص الكاميرا إن توفرت في الجهاز
+  // (بعض أندرويد)، وإلا يُلتقط إطار ويقرأه برنامج الكمبيوتر
+  // (آيفون لا يدعم TextDetector). بلا كيو آر نهائياً.
+  if ("TextDetector" in window) {
+    const detector = new window.TextDetector();
+    scanTimer = setInterval(async ()=>{
+      if (!scanStream || !video.videoWidth) return;
+      try {
+        const texts = await detector.detect(video);
+        const joined = texts.map(t=>t.rawValue || "").join(" ");
+        const w = findWorkerByText(joined);
+        if (w) showScanFound(w);
+      } catch(e) {}
+    }, 700);
     return;
   }
-  msg.textContent = "وجّه الكاميرا إلى الرقم المطبوع على البطاقة…";
-  const detector = new window.TextDetector();
-  scanTimer = setInterval(async ()=>{
-    if (!scanStream || !video.videoWidth) return;
+  scanViaPc(video, ++scanGen);
+}
+function captureScanFrame(video){
+  // قصّ منطقة الإطار الأخضر نفسها من إطار الكاميرا مع مراعاة
+  // object-fit: cover، فلا تدخل أرقام الخلفية في القراءة.
+  const view = video.parentElement.getBoundingClientRect();
+  const frame = video.parentElement.querySelector(".scan-frame")
+    .getBoundingClientRect();
+  const scale = Math.max(view.width / video.videoWidth,
+                         view.height / video.videoHeight);
+  const offX = (view.width - video.videoWidth * scale) / 2;
+  const offY = (view.height - video.videoHeight * scale) / 2;
+  let sx = (frame.left - view.left - offX) / scale;
+  let sy = (frame.top - view.top - offY) / scale;
+  let sw = frame.width / scale, sh = frame.height / scale;
+  sx = Math.max(0, sx); sy = Math.max(0, sy);
+  sw = Math.min(sw, video.videoWidth - sx);
+  sh = Math.min(sh, video.videoHeight - sy);
+  if (sw < 80 || sh < 40) return "";
+  const outW = Math.min(1000, Math.round(sw));
+  const canvas = document.createElement("canvas");
+  canvas.width = outW;
+  canvas.height = Math.round(sh * outW / sw);
+  canvas.getContext("2d").drawImage(video, sx, sy, sw, sh,
+                                    0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.78);
+}
+async function scanViaPc(video, gen){
+  const msg = $("scanMsg");
+  while (gen === scanGen && scanStream) {
+    if (!video.videoWidth) {
+      await new Promise(r=>setTimeout(r, 400));
+      continue;
+    }
+    let image = "";
+    try { image = captureScanFrame(video); } catch(e) {}
+    if (!image) { await new Promise(r=>setTimeout(r, 600)); continue; }
+    const requestId = newRequestId();
+    let res = null;
     try {
-      const texts = await detector.detect(video);
-      const joined = texts.map(t=>t.rawValue || "").join(" ");
-      const w = findWorkerByText(joined);
-      if (w) showScanFound(w);
+      res = await api("api/op", {request_id: requestId, action: "scan",
+        worker_id: 0, image: image, client_created_at_ms: Date.now()});
     } catch(e) {}
-  }, 700);
+    if (gen !== scanGen || !scanStream) return;
+    if (!res || !res.data || !res.data.ok) {
+      if (msg) msg.textContent = "تعذر إرسال صورة المسح، " +
+        "تحقق من النت أو اكتب الرقم يدوياً بالأسفل.";
+      await new Promise(r=>setTimeout(r, 2500));
+      continue;
+    }
+    if (msg) msg.textContent = "يقرأ البرنامج الرقم المطبوع… " +
+      "ثبّت البطاقة داخل الإطار.";
+    const deadline = Date.now() + 20000;
+    let result = null;
+    while (gen === scanGen && scanStream && Date.now() < deadline) {
+      await new Promise(r=>setTimeout(r, 350));
+      let st = null;
+      try { st = await api("api/op-status", {request_id: requestId}); }
+      catch(e) { break; }
+      const op = st && st.data && st.data.op;
+      if (op && (op.status === "done" || op.status === "failed")) {
+        result = op.result || {};
+        break;
+      }
+    }
+    if (gen !== scanGen || !scanStream) return;
+    if (result && result.ok && result.worker_id) {
+      const w = WORKERS.find(x=>x.id === result.worker_id);
+      if (w) { showScanFound(w); return; }
+    }
+    if (msg) msg.textContent = (result && result.message) ||
+      "لم يُقرأ الرقم بعد، قرّب البطاقة وثبّتها داخل الإطار الأخضر…";
+    await new Promise(r=>setTimeout(r, 500));
+  }
 }
 function openScan(){
   stopScan();
@@ -1042,10 +1156,16 @@ function askConfirm(w,a){
   $("sheetBody").innerHTML =
     '<div class="confirm-box">' +
     '<div class="confirm-ic a-'+a+'"><svg><use href="'+ICON[a]+'"/></svg></div>' +
-    '<p>تسجيل <span>'+ACT[a]+'</span> للعامل<br>'+esc(w.name)+' <bdi>('+w.id+')</bdi>؟</p>' +
-    '<p class="sub">'+shiftTxt(w.shift)+
-      (w.shift===2 && w.period===2 ? " · الفترة الثانية" : "")+
-      '<br>سيختفي من هذه الصفحة وينتقل إلى '+destination(w,a)+'</p>' +
+    (a==="cancel_last"
+      ? '<p><span>إلغاء آخر تحضيرة</span> للعامل<br>'+esc(w.name)+
+        ' <bdi>('+w.id+')</bdi>؟</p>' +
+        '<p class="sub">تُلغى آخر عملية فقط ('+esc(w.last_op||"")+
+        ') وتبقى بقية يومه كما هي</p>'
+      : '<p>تسجيل <span>'+ACT[a]+'</span> للعامل<br>'+esc(w.name)+
+        ' <bdi>('+w.id+')</bdi>؟</p>' +
+        '<p class="sub">'+shiftTxt(w.shift)+
+        (w.shift===2 && w.period===2 ? " · الفترة الثانية" : "")+
+        '<br>سيختفي من هذه الصفحة وينتقل إلى '+destination(w,a)+'</p>') +
     extra +
     '<div class="confirm-row">' +
       '<button class="btn-back" id="back">رجوع</button>' +
@@ -1175,6 +1295,9 @@ $("quickBtn").onclick = ()=>{
     : "التحضير السريع مطفي: التأكيد قبل كل تسجيل.", "note", false);
 };
 $("scanBtn").onclick = openScan;
+$("statPresent").onclick = ()=>openStatList("present");
+$("statLate").onclick = ()=>openStatList("late");
+$("statAbsent").onclick = ()=>openStatList("absent");
 $("centerBtn").onclick = ()=>{
   $("centerPanel").classList.toggle("show");
   renderCenter();
