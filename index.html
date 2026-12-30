@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>حضور اليوم — موظفين 2</title>
 <script src="https://telegram.org/js/telegram-web-app.js?64"></script>
@@ -29,6 +29,22 @@
   var n = 0, iv = setInterval(function(){ lock(); if (++n >= 10) clearInterval(iv); }, 1000);
   window.__lockTelegramSwipe = lock;
 })();
+/* منع تقريب الصفحة في آيفون من أول لحظة: الضغطتان السريعتان على
+   الأرقام كانتا تقرّبان الصفحة، والقرص كذلك. touch-action في
+   التنسيق يمنع تقريب الضغطتين مع بقاء الضغط والتمرير العاديين،
+   وهنا نمنع إيماءات القرص الخاصة بآيفون ولمس إصبعين معاً، دون
+   منع أي ضغطة مفردة أو متتالية فتُسجَّل الأرقام كلها. */
+(function(){
+  ["gesturestart","gesturechange","gestureend"].forEach(function(t){
+    document.addEventListener(t, function(e){ e.preventDefault(); },
+      {passive:false});
+  });
+  document.addEventListener("touchmove", function(e){
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, {passive:false});
+  document.addEventListener("dblclick", function(e){ e.preventDefault(); },
+    {passive:false});
+})();
 </script>
 <style>
   :root{
@@ -38,6 +54,10 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{overscroll-behavior-y:none}
+  /* لا تقريب بالضغطتين ولا بالقرص في أي مكان بالصفحة، والتمرير
+     العمودي والضغط العادي والمتتالي السريع يبقون كما هم */
+  html,body,button,a,input,textarea,select,label,.row,.bulk-row,
+  .sheet,.scrim,nav{touch-action:pan-y}
   body{font-family:"Tajawal","Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);min-height:100vh;
     background:linear-gradient(180deg,#eef0fe,#f8fafc 300px);padding:16px 11px 110px}
   button{font-family:inherit;cursor:pointer}
@@ -87,7 +107,7 @@
   .search-wrap{position:relative;margin-top:11px}
   .search-wrap svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;stroke:var(--muted);pointer-events:none}
   .search{width:100%;min-height:52px;background:#fff;border:2px solid transparent;border-radius:15px;
-    padding:12px 43px 12px 13px;font-size:15px;font-family:inherit;color:var(--ink);outline:none;
+    padding:12px 43px 12px 13px;font-size:16px;font-family:inherit;color:var(--ink);outline:none;
     box-shadow:var(--shadow);transition:border-color .2s}
   .search::placeholder{color:#94a3b8}
   .search:focus{border-color:var(--indigo2)}
@@ -193,7 +213,7 @@
   .scope-row button.on{background:linear-gradient(145deg,var(--indigo2),var(--indigo));
     color:#fff;border-color:transparent}
   .reason{width:100%;margin-top:12px;min-height:50px;border:2px solid #e2e8f0;
-    border-radius:13px;padding:10px 13px;font-size:15px;font-family:inherit;outline:none}
+    border-radius:13px;padding:10px 13px;font-size:16px;font-family:inherit;outline:none}
   .reason:focus{border-color:var(--indigo2)}
   .btn-go:disabled{opacity:.45}
   .dash{margin-top:13px;background:linear-gradient(150deg,#1e1b4b,#312e81);color:#fff;
@@ -263,7 +283,7 @@
   .day-detail{margin-top:8px;background:#eef0fe;border-radius:11px;padding:9px 12px;
     font-size:13px;font-weight:800;color:#312e81;min-height:40px}
   .note-box{width:100%;min-height:64px;border:2px solid #e2e8f0;border-radius:13px;padding:10px 12px;
-    font-size:15px;font-family:inherit;outline:none;resize:vertical}
+    font-size:16px;font-family:inherit;outline:none;resize:vertical}
   .note-box:focus{border-color:var(--indigo2)}
   .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
   .sheet-actions button{min-height:52px;border-radius:14px;border:0;font-size:14.5px;font-weight:900}
@@ -314,7 +334,7 @@
   .bulk-bar small{display:block;color:#c7d2fe;font-weight:700;
     font-size:12px;margin-top:2px}
   .summary-text{width:100%;min-height:150px;border:2px solid #e2e8f0;border-radius:13px;padding:11px;
-    font-size:14px;font-family:inherit;line-height:1.9;outline:none;resize:vertical;background:#f8fafc}
+    font-size:16px;font-family:inherit;line-height:1.9;outline:none;resize:vertical;background:#f8fafc}
 
   /* ترتيب التطبيق الكامل: شريط تنقل سفلي ثابت */
   .bottom-nav{position:fixed;right:10px;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;
@@ -461,7 +481,7 @@
 <p class="foot view-more">اضغط صف أي عامل لعرض بطاقته وخريطة شهره وإجازاته ومخالفاته وملاحظاته.<br>
 كل عامل يظهر في صفحة واحدة فقط: الدخول ثم الخروج ثم انتهى، وعامل الشفتين يرجع بعد خروج الظهر لصفحة الدخول للفترة الثانية.<br>
 شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. لا يُقال «تم» إلا بعد حفظ البرنامج على الكمبيوتر وتأكيده.<br>
-<span id="pageVersion">نسخة الصفحة 3.13</span></p>
+<span id="pageVersion">نسخة الصفحة 3.14</span></p>
 <nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
   <button data-view="today" class="on"><svg><use href="#i-done"/></svg>اليوم</button>
   <button data-view="workers"><svg><use href="#i-users"/></svg>العمال</button>
@@ -1162,6 +1182,22 @@ function lockSheet(on){
   document.body.classList.toggle("sheet-locked", !!on);
   lockTelegramSwipe();
 }
+function bulkGroup(f){
+  const want = bulkAction === "exit" ? "exit" : "entry";
+  return WORKERS.filter(w=>w.page === want &&
+    (f === "all" || String(w.shift) === f));
+}
+function bulkGroupSelected(f){
+  const g = bulkGroup(f);
+  return g.length > 0 && g.every(w=>bulkSel.has(w.id));
+}
+function bulkShiftLabel(f){
+  if (f === "all")
+    return bulkGroupSelected(f) ? "إلغاء تحديد الكل" : "تحديد الكل";
+  if (f === "1")
+    return bulkGroupSelected(f) ? "إلغاء تحديد شفت واحد" : "شفت واحد فقط";
+  return bulkGroupSelected(f) ? "إلغاء تحديد شفتين" : "شفتان فقط";
+}
 function updateBulkBar(){
   const c = $("bulkCount"), go = $("bulkGo");
   if (c) c.textContent = "تم تحديد " + bulkSel.size + " عاملاً";
@@ -1169,6 +1205,10 @@ function updateBulkBar(){
     go.disabled = !bulkSel.size;
     go.textContent = "تأكيد " + ACT[bulkAction] + " الكل";
   }
+  document.querySelectorAll("#bulkShifts button").forEach(b=>{
+    b.textContent = bulkShiftLabel(b.dataset.f);
+    b.classList.toggle("on", bulkGroupSelected(b.dataset.f));
+  });
 }
 function toggleBulkRow(id, btn){
   if (bulkSel.has(id)) bulkSel.delete(id); else bulkSel.add(id);
@@ -1228,12 +1268,10 @@ function paintBulk(preserve){
       'value="' + esc(bulkQuery) + '"></div>' +
     '<div id="bulkSearch"></div>' +
     '<nav class="seg" id="bulkShifts" style="margin-top:8px">' +
-      '<button data-f="all"' + (bulkShiftF === "all" ?
-        ' class="on"' : "") + '>تحديد الكل</button>' +
-      '<button data-f="1"' + (bulkShiftF === "1" ?
-        ' class="on"' : "") + '>شفت واحد فقط</button>' +
-      '<button data-f="2"' + (bulkShiftF === "2" ?
-        ' class="on"' : "") + '>شفتان فقط</button>' +
+      ["all", "1", "2"].map(f=>
+        '<button data-f="' + f + '"' +
+        (bulkGroupSelected(f) ? ' class="on"' : "") + '>' +
+        bulkShiftLabel(f) + '</button>').join("") +
     '</nav></div>' +
     '<div class="bulk-list" id="bulkList">' +
     (rows.length ? rows.map(w=>
@@ -1264,8 +1302,14 @@ function paintBulk(preserve){
   };
   $("bulkShifts").onclick = e=>{
     const b = e.target.closest("button"); if (!b) return;
-    bulkShiftF = b.dataset.f;
-    bulkSel = new Set(bulkEligible().map(w=>w.id));
+    const f = b.dataset.f;
+    bulkShiftF = f;
+    /* ضغطة تحدد المجموعة كلها، وضغطة ثانية تلغي تحديدها وحدها
+       وتبقي ما أُضيف بالبحث أو من مجموعة أخرى */
+    if (bulkGroupSelected(f))
+      bulkGroup(f).forEach(w=>bulkSel.delete(w.id));
+    else
+      bulkGroup(f).forEach(w=>bulkSel.add(w.id));
     paintBulk(true);
   };
   $("bulkList").onclick = e=>{
