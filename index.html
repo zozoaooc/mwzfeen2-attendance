@@ -315,6 +315,36 @@
     font-size:12px;margin-top:2px}
   .summary-text{width:100%;min-height:150px;border:2px solid #e2e8f0;border-radius:13px;padding:11px;
     font-size:14px;font-family:inherit;line-height:1.9;outline:none;resize:vertical;background:#f8fafc}
+
+  /* ترتيب التطبيق الكامل: شريط تنقل سفلي ثابت */
+  .bottom-nav{position:fixed;right:10px;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;
+    display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;padding:8px;border-radius:24px;
+    background:linear-gradient(150deg,#1e1b4b,#312e81);box-shadow:0 18px 40px #1e1b4b66}
+  .bottom-nav button{border:0;background:transparent;color:#c7d2fe;border-radius:17px;min-height:58px;
+    font-size:13px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .bottom-nav button svg{width:22px;height:22px;stroke:currentColor}
+  .bottom-nav button.on{background:linear-gradient(145deg,var(--indigo2),var(--indigo));color:#fff;
+    box-shadow:0 8px 20px #4f46e566}
+  .bottom-nav button:active{transform:scale(.96)}
+  body[data-view="today"] .view-workers,body[data-view="today"] .view-more,
+  body[data-view="workers"] .view-today,body[data-view="workers"] .view-more,
+  body[data-view="more"] .view-today,body[data-view="more"] .view-workers{display:none!important}
+  /* لوحة أرقام التحضير */
+  .keypad-display{background:linear-gradient(150deg,#1e1b4b,#312e81);color:#fff;border-radius:19px;
+    padding:16px;text-align:center;margin-bottom:12px}
+  .keypad-display b{display:block;font-size:40px;font-weight:900;letter-spacing:3px;
+    font-variant-numeric:tabular-nums;min-height:48px}
+  .keypad-display small{display:block;color:#c7d2fe;font-size:13px;font-weight:800;margin-top:4px;min-height:19px}
+  .keypad{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+  .keypad button{min-height:66px;border-radius:17px;border:1.5px solid #d7daf3;background:#fff;
+    font-size:26px;font-weight:900;color:var(--ink);box-shadow:0 4px 14px #312e810f;
+    font-variant-numeric:tabular-nums}
+  .keypad button:active{transform:scale(.95);background:#eef0fe}
+  .keypad .k-clear{font-size:16px;color:var(--red)}
+  .keypad .k-go{background:linear-gradient(145deg,#10b981,var(--emerald));color:#fff;
+    border-color:transparent;font-size:17px;box-shadow:0 10px 22px #05966945}
+  .keypad .k-go:disabled{opacity:.45;box-shadow:none}
+  .keypad-hint{text-align:center;color:var(--muted);font-size:12px;font-weight:700;margin-top:11px}
 </style>
 </head>
 <body>
@@ -349,7 +379,7 @@
 
 <div class="offline" id="offlineBar">برنامج الكمبيوتر غير متصل الآن، فلا تسجيل حتى يتصل. حدّث الصفحة بعد فتحه.</div>
 
-<section class="summary" aria-label="ملخص حضور اليوم">
+<section class="summary view-today" aria-label="ملخص حضور اليوم">
   <div class="sum-head"><b>نسبة الحضور اليوم</b><span class="pct" id="pct"><bdi>0%</bdi></span></div>
   <div class="bar" role="img" id="barWrap" aria-label="نسبة الحضور"><i id="barFill"></i></div>
   <div class="counts">
@@ -359,7 +389,7 @@
   </div>
 </section>
 
-<section class="dash" id="dash" aria-label="لوحة قيادة اليوم">
+<section class="dash view-today" id="dash" aria-label="لوحة قيادة اليوم">
   <h2>لوحة قيادة اليوم</h2>
   <div class="sub2">حركة اليوم بالساعة والخروج القادم في نظرة واحدة</div>
   <div class="dash-counts">
@@ -376,45 +406,47 @@
   </div>
 </section>
 
-<div class="queue-bar" id="queueBar">
+<div class="queue-bar view-today" id="queueBar">
   <p id="queueText"></p>
   <button id="queueFlush">إرسال الآن</button>
 </div>
 
 
 
-<nav class="pages" id="pages" aria-label="صفحات الحضور">
+<nav class="pages view-workers" id="pages" aria-label="صفحات الحضور">
   <button data-page="entry" class="on"><svg><use href="#i-enter"/></svg>الدخول <span class="n" id="nEntry">0</span></button>
   <button data-page="exit"><svg><use href="#i-exit"/></svg>الخروج <span class="n" id="nExit">0</span></button>
   <button data-page="done"><svg><use href="#i-done"/></svg>انتهى <span class="n" id="nDone">0</span></button>
 </nav>
-<p class="page-hint" id="pageHint"></p>
+<p class="page-hint view-workers" id="pageHint"></p>
 
-<div class="search-wrap">
+<div class="search-wrap view-workers">
   <svg><use href="#i-search"/></svg>
   <input class="search" id="q" type="search" placeholder="ابحث برقم العامل أو اسمه…" aria-label="بحث برقم العامل أو اسمه">
 </div>
 
-<nav class="tools tools-main" aria-label="أدوات التحضير">
+<nav class="tools tools-main view-workers" aria-label="أدوات التحضير">
   <button id="scanBtn">مسح بطاقة بالكاميرا</button>
   <button id="quickBtn" aria-pressed="false">تحضير سريع: مطفي</button>
   <button id="bulkBtn">تحضير جماعي</button>
+  <button id="keypadBtn">لوحة أرقام التحضير</button>
 </nav>
 
-<nav class="seg" id="shifts" aria-label="تصفية حسب الشفت">
+<nav class="seg view-workers" id="shifts" aria-label="تصفية حسب الشفت">
   <button data-f="all" class="on">كل الشفتات</button>
   <button data-f="1">شفت واحد</button>
   <button data-f="2">شفتان</button>
 </nav>
 
-<main class="list" id="list"></main>
-<nav class="tools tools-secondary" aria-label="أدوات إضافية">
+<main class="list view-workers" id="list"></main>
+<nav class="tools tools-secondary view-more" aria-label="أدوات إضافية">
   <button id="centerBtn">مركز الإجازات والمخالفات</button>
   <button id="dayNoteBtn">ملاحظة لليوم</button>
   <button id="shareBtn">مشاركة ملخص اليوم</button>
+  <button id="keypadBtn2">لوحة أرقام التحضير</button>
 </nav>
 
-<section class="panel" id="centerPanel" aria-label="مركز الإجازات والمخالفات">
+<section class="panel view-more" id="centerPanel" aria-label="مركز الإجازات والمخالفات">
   <h2>مركز الإجازات والمخالفات</h2>
   <nav class="seg" id="centerTabs">
     <button data-tab="leaves" class="on">إجازات</button>
@@ -426,10 +458,16 @@
   </div>
 </section>
 
-<p class="foot">اضغط صف أي عامل لعرض بطاقته وخريطة شهره وإجازاته ومخالفاته وملاحظاته.<br>
+<p class="foot view-more">اضغط صف أي عامل لعرض بطاقته وخريطة شهره وإجازاته ومخالفاته وملاحظاته.<br>
 كل عامل يظهر في صفحة واحدة فقط: الدخول ثم الخروج ثم انتهى، وعامل الشفتين يرجع بعد خروج الظهر لصفحة الدخول للفترة الثانية.<br>
 شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. لا يُقال «تم» إلا بعد حفظ البرنامج على الكمبيوتر وتأكيده.<br>
-<span id="pageVersion">نسخة الصفحة 3.12</span></p>
+<span id="pageVersion">نسخة الصفحة 3.13</span></p>
+<nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
+  <button data-view="today" class="on"><svg><use href="#i-done"/></svg>اليوم</button>
+  <button data-view="workers"><svg><use href="#i-users"/></svg>العمال</button>
+  <button data-view="bulk"><svg><use href="#i-users"/></svg>الجماعي</button>
+  <button data-view="more"><svg><use href="#i-search"/></svg>المزيد</button>
+</nav>
 </div>
 
 <div class="toast" id="toast" role="status">
@@ -562,6 +600,7 @@ async function loadState(first){
   renderCenter();
   updateQueueBar();
   if (sheetMode === "bulk") paintBulk(true);
+  if (sheetMode === "keypad" && $("keypadNum")) paintKeypad();
   if ($("sheet").classList.contains("open")) window.scrollTo(0, winY);
   flushQueue();
 }
@@ -1686,6 +1725,88 @@ $("shareBtn").onclick = openShare;
 $("queueFlush").onclick = ()=>flushQueue(true);
 window.addEventListener("online", ()=>{ flushQueue(true); loadState(false); });
 window.addEventListener("offline", updateQueueBar);
+
+/* ترتيب التطبيق الكامل: اليوم، العمال، الجماعي، المزيد */
+let appView = "today";
+function showView(v){
+  if (v === "bulk") { openBulk(); return; }
+  appView = v;
+  document.body.dataset.view = v;
+  document.querySelectorAll("#bottomNav button").forEach(b =>
+    b.classList.toggle("on", b.dataset.view === v));
+  window.scrollTo(0, 0);
+}
+document.body.dataset.view = "today";
+$("bottomNav").onclick = e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  showView(b.dataset.view);
+};
+
+/* لوحة أرقام التحضير: رقم العامل بأزرار كبيرة فيظهر اسمه ويُحضَّر */
+let keypadNum = "";
+function keypadWorker(){
+  if (keypadNum.length !== 4) return null;
+  return WORKERS.find(w => String(w.id) === keypadNum) || null;
+}
+function paintKeypad(){
+  const w = keypadWorker();
+  $("keypadNum").textContent = keypadNum || "----";
+  const info = $("keypadInfo"), go = $("keypadGo");
+  if (keypadNum.length < 4) {
+    info.textContent = "اكتب رقم العامل (1001–1100)";
+    go.disabled = true; go.textContent = "تأكيد";
+  } else if (!w) {
+    info.textContent = "لا عامل بهذا الرقم";
+    go.disabled = true; go.textContent = "تأكيد";
+  } else {
+    const status = w.page === "exit" ? "داخل الآن بانتظار الخروج"
+      : w.page === "done" ? "انتهى يومه" : "بانتظار الدخول";
+    info.textContent = w.name + " · " + shiftTxt(w.shift) +
+      (w.shift===2 && w.period===2 ? " · الفترة الثانية" : "") +
+      " · " + status +
+      (w.status_text ? " · " + w.status_text : "");
+    const a = w.page === "exit" ? "exit" : w.page === "entry" ? "entry" : "";
+    go.disabled = !a;
+    go.textContent = a ? "تأكيد " + ACT[a] : "انتهى يومه";
+  }
+}
+function openKeypad(){
+  keypadNum = "";
+  sheetMode = "keypad";
+  const keys = ["1","2","3","4","5","6","7","8","9"]
+    .map(d=>'<button data-k="'+d+'">'+d+'</button>').join("");
+  $("sheetBody").innerHTML =
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:11px">' +
+      'لوحة أرقام التحضير</h3>' +
+    '<div class="keypad-display"><b id="keypadNum">----</b>' +
+      '<small id="keypadInfo"></small></div>' +
+    '<div class="keypad" id="keypadKeys">' + keys +
+      '<button class="k-clear" data-k="clear">مسح</button>' +
+      '<button data-k="0">0</button>' +
+      '<button class="k-go" id="keypadGo" data-k="go" disabled>تأكيد</button>' +
+    '</div>' +
+    '<p class="keypad-hint">لا يُسجَّل شيء قبل التأكيد، ' +
+      'ولا «تم» إلا بعد حفظ البرنامج على الكمبيوتر.</p>';
+  $("keypadKeys").onclick = e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    const k = b.dataset.k;
+    if (k === "clear") keypadNum = keypadNum.slice(0, -1);
+    else if (k === "go") {
+      const w = keypadWorker(); if (!w) return;
+      const a = w.page === "exit" ? "exit" : "entry";
+      askConfirm(w, a);
+      return;
+    }
+    else if (keypadNum.length < 4) keypadNum += k;
+    paintKeypad();
+  };
+  paintKeypad();
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+  lockSheet(true);
+}
+$("keypadBtn").onclick = openKeypad;
+$("keypadBtn2").onclick = openKeypad;
 paintQuick();
 updateQueueBar();
 loadState(true);
