@@ -1036,6 +1036,7 @@ function openScan(){
   startCamera();
 }
 let bulkAction = "entry", bulkSel = new Set(), bulkShiftF = "all";
+let bulkQuery = "";
 function bulkEligible(){
   const want = bulkAction === "exit" ? "exit" : "entry";
   return WORKERS.filter(w=>w.page === want &&
@@ -1045,6 +1046,7 @@ function openBulk(){
   bulkAction = page === "exit" ? "exit" : "entry";
   bulkSel = new Set();
   bulkShiftF = "all";
+  bulkQuery = "";
   paintBulk();
   $("scrim").classList.add("open");
   $("sheet").classList.add("open");
@@ -1064,6 +1066,13 @@ function paintBulk(){
         (a === bulkAction ? ' class="on"' : "") + '>' +
         ACT[a] + ' الكل</button>').join("") +
     '</nav>' +
+    '<div class="search-wrap" style="margin-top:10px">' +
+      '<svg><use href="#i-search"/></svg>' +
+      '<input class="search" id="bulkQ" type="search" ' +
+      'placeholder="إن لم تجد العامل اكتب اسمه أو رقمه واختره…" ' +
+      'aria-label="بحث بالاسم أو الرقم لإضافة عامل للمجموعة" ' +
+      'value="' + esc(bulkQuery) + '"></div>' +
+    '<div id="bulkSearch"></div>' +
     '<nav class="seg" id="bulkShifts" style="margin-top:8px">' +
       '<button data-f="all"' + (bulkShiftF === "all" ?
         ' class="on"' : "") + '>تحديد الكل</button>' +
@@ -1113,6 +1122,44 @@ function paintBulk(){
   };
   $("bulkBack").onclick = closeSheet;
   $("bulkGo").onclick = confirmBulk;
+  $("bulkQ").oninput = e=>{
+    bulkQuery = e.target.value;
+    paintBulkSearch();
+  };
+  paintBulkSearch();
+}
+function paintBulkSearch(){
+  const box = $("bulkSearch");
+  if (!box) return;
+  const q = digitsOnly(bulkQuery).trim();
+  if (!q) { box.innerHTML = ""; return; }
+  const found = WORKERS.filter(w=>
+    w.name.includes(q) || String(w.id).includes(q)).slice(0, 8);
+  box.innerHTML = '<div class="bulk-list" style="max-height:none">' +
+    (found.length ? found.map(w=>{
+      const status = w.page === "exit" ? "داخل الآن"
+        : w.page === "done" ? (w.absent ? "غائب" : "انتهى يومه")
+        : "لم يدخل بعد";
+      return '<button class="bulk-row' +
+        (bulkSel.has(w.id) ? " on" : "") + '" data-id="' + w.id +
+        '"><span class="who"><b>' + esc(w.name) +
+        '</b><small><bdi>' + w.id + '</bdi> · ' +
+        shiftTxt(w.shift) + ' · ' + status +
+        (bulkSel.has(w.id) ? " · مضاف للمجموعة" :
+          " · اضغط لإضافته للمجموعة") +
+        '</small></span><span class="bulk-check">' +
+        (bulkSel.has(w.id) ? "✓" : "+") + '</span></button>';
+    }).join("")
+    : '<p class="sub" style="text-align:center;padding:10px;' +
+      'color:var(--muted);font-weight:700">لا عامل يطابق «' +
+      esc(q) + '».</p>') + '</div>';
+  box.onclick = e=>{
+    const b = e.target.closest(".bulk-row"); if (!b) return;
+    const id = Number(b.dataset.id);
+    if (bulkSel.has(id)) bulkSel.delete(id); else bulkSel.add(id);
+    bulkQuery = "";
+    paintBulk();
+  };
 }
 function confirmBulk(){
   if (!bulkSel.size) return;
