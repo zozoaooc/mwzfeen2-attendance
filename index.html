@@ -170,6 +170,89 @@
     border-radius:13px;padding:10px 13px;font-size:15px;font-family:inherit;outline:none}
   .reason:focus{border-color:var(--indigo2)}
   .btn-go:disabled{opacity:.45}
+  .dash{margin-top:13px;background:linear-gradient(150deg,#1e1b4b,#312e81);color:#fff;
+    border-radius:20px;padding:15px 16px;box-shadow:var(--shadow)}
+  .dash h2{font-size:15px;font-weight:900}
+  .dash .sub2{color:#c7d2fe;font-size:11.5px;font-weight:700;margin-top:2px}
+  .dash-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:11px;text-align:center}
+  .dash-counts div{background:#ffffff1c;border-radius:12px;padding:7px 2px}
+  .dash-counts b{display:block;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+  .dash-counts span{font-size:10.5px;font-weight:800;color:#c7d2fe}
+  .hourly{display:flex;align-items:flex-end;gap:5px;height:86px;margin-top:13px;direction:ltr}
+  .hourly .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+  .hourly .col i{display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;min-height:4px;
+    background:linear-gradient(180deg,#a78bfa,var(--indigo2))}
+  .hourly .col b{font-size:10px;font-variant-numeric:tabular-nums}
+  .hourly .col span{font-size:9.5px;color:#c7d2fe;font-variant-numeric:tabular-nums}
+  .next-exit{margin-top:12px;background:#ffffff14;border:1px solid #ffffff2e;border-radius:14px;
+    padding:10px 12px;display:flex;align-items:center;gap:10px}
+  .next-exit .ne-info{flex:1;min-width:0}
+  .next-exit b{font-size:14px}
+  .next-exit small{display:block;color:#c7d2fe;font-size:11.5px;font-weight:700}
+  .countdown{font-size:19px;font-weight:900;color:#fbbf24;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tools-main{grid-template-columns:1fr 1fr}.tools-secondary{grid-template-columns:1fr 1fr 1fr}.tools-secondary button{font-size:12px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .tools button{min-height:52px;border-radius:15px;border:1.5px solid #d7daf3;background:#fff;
+    color:#312e81;font-size:13.5px;font-weight:900;box-shadow:0 4px 14px #312e810f;padding:6px}
+  .tools button.on{background:linear-gradient(145deg,#f59e0b,var(--amber));color:#fff;border-color:transparent}
+  .tools button:active{transform:scale(.97)}
+  .queue-bar{margin-top:11px;display:none;align-items:center;gap:9px;background:#fef3c7;
+    border:1px solid #f59e0b66;color:#92400e;border-radius:13px;padding:9px 12px;font-size:12.5px;font-weight:800}
+  .queue-bar.show{display:flex}
+  .queue-bar p{flex:1;line-height:1.6}
+  .queue-bar button{min-height:42px;padding:7px 14px;border:0;border-radius:11px;background:#f59e0b;color:#451a03;font-weight:900}
+  .panel{margin-top:12px;background:#fff;border:1px solid #e6e8fb;border-radius:20px;
+    padding:14px 15px;box-shadow:var(--shadow);display:none}
+  .panel.show{display:block}
+  .panel h2{font-size:16px;font-weight:900;margin-bottom:9px}
+  .panel .seg{margin:0 0 10px}
+  .citem{display:flex;align-items:center;gap:9px;background:#f8fafc;border:1px solid #eceef7;
+    border-radius:14px;padding:9px 11px;margin-top:7px;width:100%;text-align:right;font-family:inherit}
+  .citem .ci{flex:1;min-width:0}
+  .citem b{font-size:13.5px;display:block}
+  .citem small{color:var(--muted);font-size:11.5px;font-weight:600;line-height:1.6}
+  .citem .amt{font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
+  .deduct{margin-top:11px;background:#fef2f2;border-radius:14px;padding:11px;text-align:center}
+  .deduct b{font-size:21px;color:var(--red);font-variant-numeric:tabular-nums}
+  .deduct span{display:block;font-size:11.5px;font-weight:800;color:#991b1b}
+  .row{cursor:pointer}
+  .sheet{max-height:92vh;overflow-y:auto}
+  .whead{background:linear-gradient(150deg,#1e1b4b,#312e81);color:#fff;border-radius:19px;padding:15px}
+  .whead b{font-size:18px;font-weight:900}
+  .whead small{display:block;color:#c7d2fe;font-size:12px;font-weight:700;margin-top:3px;line-height:1.7}
+  .whead .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .whead .chips span{background:#059669;border-radius:99px;padding:4px 11px;font-size:11.5px;font-weight:900}
+  .whead .chips span.amber{background:var(--amber)}
+  .wsec{margin-top:13px}
+  .wsec h3{font-size:14px;font-weight:900;color:var(--indigo);margin-bottom:7px}
+  .wsec .none{color:var(--muted);font-size:12.5px;font-weight:600}
+  .month{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .month button{min-height:40px;border:0;border-radius:10px;font-size:12.5px;font-weight:900;
+    font-family:inherit;font-variant-numeric:tabular-nums;background:#e2e8f0;color:#475569}
+  .month button.present{background:#d1fae5;color:#065f46}
+  .month button.absent{background:#fee2e2;color:#991b1b}
+  .month button.leave{background:#ede9fe;color:#5b21b6}
+  .month button.late{background:#fef3c7;color:#92400e}
+  .month button.off{background:#f1f5f9;color:#94a3b8}
+  .month button.sel{outline:2.5px solid var(--indigo);outline-offset:1px}
+  .day-detail{margin-top:8px;background:#eef0fe;border-radius:11px;padding:9px 12px;
+    font-size:13px;font-weight:800;color:#312e81;min-height:40px}
+  .note-box{width:100%;min-height:64px;border:2px solid #e2e8f0;border-radius:13px;padding:10px 12px;
+    font-size:15px;font-family:inherit;outline:none;resize:vertical}
+  .note-box:focus{border-color:var(--indigo2)}
+  .sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .sheet-actions button{min-height:52px;border-radius:14px;border:0;font-size:14.5px;font-weight:900}
+  .sheet-actions .one{grid-column:1/-1}
+  .scan-view{position:relative;background:#1e1b4b;border-radius:19px;overflow:hidden;min-height:210px;
+    display:flex;align-items:center;justify-content:center;color:#c7d2fe;text-align:center;padding:16px}
+  .scan-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .scan-frame{position:relative;z-index:2;border:3px solid #34d399;border-radius:16px;
+    width:78%;height:118px;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:900;text-shadow:0 1px 6px #000}
+  .scan-found{margin-top:12px;background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:15px;padding:12px}
+  .scan-found b{font-size:16px}
+  .scan-found small{display:block;color:#065f46;font-weight:700;font-size:12px;margin-top:2px}
+  .summary-text{width:100%;min-height:150px;border:2px solid #e2e8f0;border-radius:13px;padding:11px;
+    font-size:14px;font-family:inherit;line-height:1.9;outline:none;resize:vertical;background:#f8fafc}
 </style>
 </head>
 <body>
@@ -214,6 +297,30 @@
   </div>
 </section>
 
+<section class="dash" id="dash" aria-label="لوحة قيادة اليوم">
+  <h2>لوحة قيادة اليوم</h2>
+  <div class="sub2">حركة اليوم بالساعة والخروج القادم في نظرة واحدة</div>
+  <div class="dash-counts">
+    <div><b id="dInside">0</b><span>بالداخل</span></div>
+    <div><b id="dDone">0</b><span>انتهى</span></div>
+    <div><b id="dAbsent">0</b><span>غائب</span></div>
+    <div><b id="dLeave">0</b><span>إجازة</span></div>
+  </div>
+  <div class="hourly" id="hourly" aria-label="حركة اليوم بالساعة"></div>
+  <div class="next-exit" id="nextExitBox">
+    <div class="ne-info"><b id="nextExitLabel">الخروج القادم</b>
+    <small id="nextExitMeta">لا خروج قادم مسجل الآن</small></div>
+    <span class="countdown" id="nextExitCountdown"></span>
+  </div>
+</section>
+
+<div class="queue-bar" id="queueBar">
+  <p id="queueText"></p>
+  <button id="queueFlush">إرسال الآن</button>
+</div>
+
+
+
 <nav class="pages" id="pages" aria-label="صفحات الحضور">
   <button data-page="entry" class="on"><svg><use href="#i-enter"/></svg>الدخول <span class="n" id="nEntry">0</span></button>
   <button data-page="exit"><svg><use href="#i-exit"/></svg>الخروج <span class="n" id="nExit">0</span></button>
@@ -226,6 +333,11 @@
   <input class="search" id="q" type="search" placeholder="ابحث برقم العامل أو اسمه…" aria-label="بحث برقم العامل أو اسمه">
 </div>
 
+<nav class="tools tools-main" aria-label="أدوات التحضير">
+  <button id="scanBtn">مسح بطاقة بالكاميرا</button>
+  <button id="quickBtn" aria-pressed="false">تحضير سريع: مطفي</button>
+</nav>
+
 <nav class="seg" id="shifts" aria-label="تصفية حسب الشفت">
   <button data-f="all" class="on">كل الشفتات</button>
   <button data-f="1">شفت واحد</button>
@@ -233,7 +345,26 @@
 </nav>
 
 <main class="list" id="list"></main>
-<p class="foot">كل عامل يظهر في صفحة واحدة فقط: الدخول ثم الخروج ثم انتهى، وعامل الشفتين يرجع بعد خروج الظهر لصفحة الدخول للفترة الثانية.<br>
+<nav class="tools tools-secondary" aria-label="أدوات إضافية">
+  <button id="centerBtn">مركز الإجازات والمخالفات</button>
+  <button id="dayNoteBtn">ملاحظة لليوم</button>
+  <button id="shareBtn">مشاركة ملخص اليوم</button>
+</nav>
+
+<section class="panel" id="centerPanel" aria-label="مركز الإجازات والمخالفات">
+  <h2>مركز الإجازات والمخالفات</h2>
+  <nav class="seg" id="centerTabs">
+    <button data-tab="leaves" class="on">إجازات</button>
+    <button data-tab="violations">مخالفات</button>
+  </nav>
+  <div id="centerList"></div>
+  <div class="deduct" id="deductBox" style="display:none">
+    <span>إجمالي خصومات الشهر</span><b id="deductTotal">0</b>
+  </div>
+</section>
+
+<p class="foot">اضغط صف أي عامل لعرض بطاقته وخريطة شهره وإجازاته ومخالفاته وملاحظاته.<br>
+كل عامل يظهر في صفحة واحدة فقط: الدخول ثم الخروج ثم انتهى، وعامل الشفتين يرجع بعد خروج الظهر لصفحة الدخول للفترة الثانية.<br>
 شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. لا يُقال «تم» إلا بعد حفظ البرنامج على الكمبيوتر وتأكيده.</p>
 </div>
 
@@ -255,8 +386,10 @@ const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const INIT_DATA = tg ? (tg.initData || "") : "";
 const $ = id => document.getElementById(id);
-const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع"};
-const ICON = {entry:"#i-enter", exit:"#i-exit", absent:"#i-absent", undo:"#i-done"};
+const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع", note:"ملاحظة"};
+const ICON = {entry:"#i-enter", exit:"#i-exit", absent:"#i-absent", undo:"#i-done", note:"#i-done"};
+const QUEUE_KEY = "mwzfeen2_offline_queue_v1";
+const QUICK_KEY = "mwzfeen2_quick_mode_v1";
 const HINT = {
   entry:"من لم يُسجَّل دخولهم بعد — سجّل دخول العامل فيختفي وينتقل لصفحة الخروج",
   exit:"الداخلون الآن بانتظار الخروج — سجّل خروج العامل فيختفي وينتقل لصفحة انتهى",
@@ -268,6 +401,10 @@ const EMPTY = {
   done:["لا أحد انتهى بعد","من يخرج أو يُسجَّل غائباً سيظهر هنا"]
 };
 let WORKERS = [], page = "entry", shiftF = "all", pcOnline = false;
+let DASHBOARD = null, CENTER = null, SUMMARY_TEXT = "", DAY_NOTES = [];
+let centerTab = "leaves", flushing = false, lastFlushAt = 0;
+let quickMode = false;
+try { quickMode = localStorage.getItem(QUICK_KEY) === "1"; } catch(e) {}
 let current = null, undoInfo = null, toastTimer = null, busy = false;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,
@@ -312,12 +449,129 @@ async function loadState(first){
     return;
   }
   WORKERS = res.data.workers || [];
+  DASHBOARD = res.data.dashboard || null;
+  CENTER = res.data.center || null;
+  SUMMARY_TEXT = res.data.summary_text || "";
+  DAY_NOTES = res.data.day_notes || [];
   pcOnline = !!res.data.pc_online;
   $("gate").style.display = "none";
   $("app").style.display = "";
   $("dateLine").textContent = res.data.date_label || "";
   $("offlineBar").classList.toggle("show", !pcOnline);
   render();
+  renderDashboard();
+  renderCenter();
+  updateQueueBar();
+  flushQueue();
+}
+
+function textOf(item){
+  if (item == null) return "";
+  if (typeof item === "string") return item;
+  const parts = [];
+  if (item.kind) parts.push(item.kind);
+  if (item.text) parts.push(item.text);
+  if (item.label) parts.push(item.label);
+  if (item.note) parts.push(item.note);
+  if (item.date) parts.push(item.date);
+  if (item.amount) parts.push(item.amount + " ريال");
+  return parts.join(" · ") || JSON.stringify(item);
+}
+function hourLabel(h){
+  const n = Number(h);
+  if (!Number.isFinite(n)) return String(h == null ? "" : h);
+  const hh = ((Math.floor(n) % 24) + 24) % 24;
+  return hh + ":00";
+}
+function nextExitDate(at){
+  if (!at) return null;
+  const s = String(at);
+  if (s.includes("T") || s.includes("-")) {
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+  const m = s.match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const d = new Date();
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  return d;
+}
+function tickCountdown(){
+  const ne = DASHBOARD && DASHBOARD.next_exit;
+  const el = $("nextExitCountdown");
+  if (!el) return;
+  if (!ne || !ne.at) { el.textContent = ""; return; }
+  const target = nextExitDate(ne.at);
+  if (!target) { el.textContent = String(ne.at); return; }
+  let diff = Math.floor((target - Date.now()) / 1000);
+  const past = diff < 0;
+  diff = Math.abs(diff);
+  const h = Math.floor(diff / 3600), m = Math.floor(diff % 3600 / 60),
+        sec = diff % 60;
+  const pad = n => String(n).padStart(2, "0");
+  el.textContent = (past ? "منذ " : "بعد ") +
+    (h ? h + ":" + pad(m) + ":" + pad(sec) : m + ":" + pad(sec));
+}
+function renderDashboard(){
+  const d = DASHBOARD || {};
+  const inside = d.inside != null ? d.inside
+    : WORKERS.filter(w=>w.page==="exit").length;
+  const done = d.done != null ? d.done
+    : WORKERS.filter(w=>w.page==="done" && !w.absent).length;
+  const absent = d.absent != null ? d.absent
+    : WORKERS.filter(w=>w.absent).length;
+  $("dInside").textContent = inside;
+  $("dDone").textContent = done;
+  $("dAbsent").textContent = absent;
+  $("dLeave").textContent = d.leave != null ? d.leave : 0;
+  const hourly = Array.isArray(d.hourly) ? d.hourly : [];
+  const max = Math.max(1, ...hourly.map(x=>Number(x.count) || 0));
+  $("hourly").innerHTML = hourly.length ? hourly.map(x=>{
+    const c = Number(x.count) || 0;
+    return '<div class="col" title="' + esc(hourLabel(x.hour)) + '"><b>' + c +
+      '</b><i style="height:' + Math.max(6, Math.round(c / max * 52)) +
+      'px"></i><span>' + esc(hourLabel(x.hour)) + '</span></div>';
+  }).join("") : '<div class="col"><span>لا حركة مسجلة بالساعة بعد</span></div>';
+  const ne = d.next_exit || null;
+  $("nextExitLabel").textContent =
+    ne && ne.label ? ne.label : "الخروج القادم";
+  $("nextExitMeta").textContent = ne
+    ? ((ne.count != null ? ne.count + " عاملاً" : "") +
+       (ne.at ? " · " + ne.at : ""))
+    : "لا خروج قادم مسجل الآن";
+  tickCountdown();
+}
+function renderCenter(){
+  const list = $("centerList");
+  if (!list) return;
+  const c = CENTER || {};
+  const items = centerTab === "leaves"
+    ? (Array.isArray(c.leaves) ? c.leaves : [])
+    : (Array.isArray(c.violations) ? c.violations : []);
+  if (!items.length) {
+    list.innerHTML = '<p class="none" style="color:var(--muted);font-size:12.5px;font-weight:700">' +
+      (centerTab === "leaves" ? "لا إجازات مسجلة" : "لا مخالفات مسجلة") + '</p>';
+  } else {
+    list.innerHTML = "";
+    items.forEach(it=>{
+      const b = document.createElement("button");
+      b.className = "citem";
+      const title = (it.name || "") +
+        (it.id ? " (" + it.id + ")" : "");
+      b.innerHTML = '<span class="ci"><b>' + esc(title || textOf(it)) +
+        '</b><small>' + esc(textOf(it)) + '</small></span>' +
+        (it.amount ? '<span class="amt">' + esc(it.amount) + ' ريال</span>' : "");
+      b.onclick = ()=>{
+        const w = WORKERS.find(x=>String(x.id) === String(it.id));
+        if (w) openWorker(w);
+      };
+      list.appendChild(b);
+    });
+  }
+  const total = c.deduction_total;
+  $("deductBox").style.display =
+    centerTab === "violations" && total != null ? "" : "none";
+  if (total != null) $("deductTotal").textContent = total + " ريال";
 }
 function summary(){
   const present = WORKERS.filter(w=>w.entered).length;
@@ -386,9 +640,367 @@ function render(){
     d.style.animationDelay = (i*40)+"ms";
     d.innerHTML = r.html;
     d.querySelectorAll(".acts button").forEach(b =>
-      b.onclick = ()=>askConfirm(w, b.dataset.a));
+      b.onclick = e=>{ e.stopPropagation(); actOn(w, b.dataset.a); });
+    d.onclick = ()=>openWorker(w);
     list.appendChild(d);
   });
+}
+
+function defaultChoice(w, a){
+  const c = {};
+  if (a === "absent" && w.shift === 2 && w.period === 1 && !w.entered)
+    c.absent_scope = "morning";
+  else if (a === "absent" && w.shift === 2 && w.period === 2)
+    c.absent_scope = "evening";
+  else if (a === "absent") c.absent_scope = "full";
+  return c;
+}
+function actOn(w, a){
+  // وضع التحضير السريع الاختياري: ضغطة واحدة بلا تأكيد، مع تراجع
+  // بعد تأكيد الكمبيوتر. عامل بلا شفت يحتاج اختيار شفته فيبقى التأكيد.
+  if (quickMode && !(a === "entry" && !w.shift)) {
+    if (!pcOnline && navigator.onLine) {
+      showToast("برنامج الكمبيوتر غير متصل، فلا تسجيل الآن.", a, false);
+      return;
+    }
+    confirmChoice = defaultChoice(w, a);
+    submitOp(w, a);
+    return;
+  }
+  askConfirm(w, a);
+}
+function monthClass(code){
+  const c = String(code || "").toLowerCase();
+  if (["present","in","entry","حاضر","دخول"].includes(c)) return "present";
+  if (["absent","غياب","غائب"].includes(c)) return "absent";
+  if (["leave","إجازة","اجازة"].includes(c)) return "leave";
+  if (["late","متأخر","تأخير"].includes(c)) return "late";
+  return "off";
+}
+function listHTML(items, empty){
+  if (!Array.isArray(items) || !items.length)
+    return '<p class="none">' + empty + '</p>';
+  return items.map(it=>'<div class="citem"><span class="ci"><small>' +
+    esc(textOf(it)) + '</small></span></div>').join("");
+}
+function openWorker(w){
+  const detail = w.detail || {};
+  const month = Array.isArray(detail.month) ? detail.month : [];
+  const status = w.page === "exit" ? "داخل الآن"
+    : w.page === "done" ? (w.absent ? "غائب" : "انتهى يومه")
+    : "لم يدخل بعد";
+  let acts = "";
+  if (w.page === "entry")
+    acts = '<button class="a-entry" id="wEntry">تسجيل دخول</button>' +
+           '<button class="a-absent" id="wAbsent">تسجيل غياب</button>';
+  else if (w.page === "exit")
+    acts = '<button class="a-exit one" id="wExit">تسجيل خروج</button>';
+  $("sheetBody").innerHTML =
+    '<div class="whead"><b>' + esc(w.name) + '</b>' +
+    '<small>رقم <bdi>' + w.id + '</bdi> · ' + shiftTxt(w.shift) +
+      (w.shift === 2 && w.period === 2 ? " · الفترة الثانية" : "") +
+      ' · ' + status + '</small>' +
+    '<div class="chips">' +
+      (w.in_at ? '<span>دخل <bdi>' + esc(w.in_at) + '</bdi></span>' : "") +
+      (w.out_at ? '<span>خرج <bdi>' + esc(w.out_at) + '</bdi></span>' : "") +
+      (w.late ? '<span class="amber">متأخر</span>' : "") +
+    '</div></div>' +
+    '<div class="wsec"><h3>خريطة الشهر</h3>' +
+    (month.length
+      ? '<div class="month" id="monthMap">' + month.map((d,i)=>
+          '<button data-i="' + i + '" class="' + monthClass(d.code) +
+          '" aria-label="يوم ' + esc(d.day) + '">' + esc(d.day) +
+          '</button>').join("") + '</div>' +
+        '<div class="day-detail" id="dayDetail">اضغط أي يوم لعرض حالته</div>'
+      : '<p class="none">لا خريطة شهر مرسلة من البرنامج بعد</p>') +
+    '</div>' +
+    '<div class="wsec"><h3>الإجازات</h3>' +
+      listHTML(detail.leaves, "لا إجازات مسجلة") + '</div>' +
+    '<div class="wsec"><h3>المخالفات</h3>' +
+      listHTML(detail.violations, "لا مخالفات مسجلة") + '</div>' +
+    '<div class="wsec"><h3>ملاحظات المشرف</h3>' +
+      listHTML(detail.notes, "لا ملاحظات بعد") +
+      '<textarea class="note-box" id="workerNote" ' +
+        'placeholder="اكتب ملاحظة لهذا العامل…"></textarea>' +
+      '<div class="sheet-actions"><button class="btn-go one" ' +
+        'id="workerNoteGo">حفظ الملاحظة</button></div></div>' +
+    (acts ? '<div class="sheet-actions">' + acts + '</div>' : "") +
+    '<div class="sheet-actions"><button class="btn-back one" ' +
+      'id="wClose">إغلاق</button></div>';
+  const map = $("monthMap");
+  if (map) map.onclick = e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    map.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel");
+    const d = month[Number(b.dataset.i)] || {};
+    $("dayDetail").textContent = "يوم " + d.day + ": " +
+      (d.label || d.code || "بلا حالة مسجلة");
+  };
+  $("workerNoteGo").onclick = ()=>{
+    const text = $("workerNote").value.trim();
+    if (!text) { showToast("اكتب الملاحظة أولاً.", "note", false); return; }
+    confirmChoice = {note: text};
+    submitOp(w, "note");
+  };
+  if ($("wEntry")) $("wEntry").onclick = ()=>actOn(w, "entry");
+  if ($("wAbsent")) $("wAbsent").onclick = ()=>actOn(w, "absent");
+  if ($("wExit")) $("wExit").onclick = ()=>actOn(w, "exit");
+  $("wClose").onclick = closeSheet;
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+}
+function openDayNote(){
+  $("sheetBody").innerHTML =
+    '<div class="wsec" style="margin-top:0"><h3>ملاحظات اليوم</h3>' +
+    listHTML(DAY_NOTES, "لا ملاحظات لليوم بعد") +
+    '<textarea class="note-box" id="dayNote" ' +
+      'placeholder="اكتب ملاحظة لليوم كله…"></textarea>' +
+    '<div class="sheet-actions">' +
+      '<button class="btn-back" id="dayNoteBack">رجوع</button>' +
+      '<button class="btn-go" id="dayNoteGo">حفظ ملاحظة اليوم</button>' +
+    '</div></div>';
+  $("dayNoteBack").onclick = closeSheet;
+  $("dayNoteGo").onclick = ()=>{
+    const text = $("dayNote").value.trim();
+    if (!text) { showToast("اكتب الملاحظة أولاً.", "note", false); return; }
+    confirmChoice = {note: text};
+    submitOp({id: 0, name: "اليوم"}, "note");
+  };
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+}
+let scanStream = null, scanTimer = null;
+function stopScan(){
+  if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+  if (scanStream) {
+    scanStream.getTracks().forEach(t=>t.stop());
+    scanStream = null;
+  }
+}
+function digitsOnly(text){
+  return String(text || "")
+    .replace(/[٠-٩]/g, d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+}
+function findWorkerByText(text){
+  const found = digitsOnly(text).match(/\d{4}/g) || [];
+  for (const f of found) {
+    const w = WORKERS.find(x=>String(x.id) === f);
+    if (w) return w;
+  }
+  return null;
+}
+function showScanFound(w){
+  stopScan();
+  const a = w.page === "entry" ? "entry"
+    : w.page === "exit" ? "exit" : "";
+  $("scanResult").innerHTML =
+    '<div class="scan-found"><b>' + esc(w.name) + ' <bdi>(' + w.id +
+    ')</bdi></b><small>' + shiftTxt(w.shift) +
+    ' — تأكيد قبل التسجيل: لا تسجيل إلا بعد ضغطك</small>' +
+    '<div class="sheet-actions">' +
+    (a ? '<button class="btn-go" id="scanGo">تأكيد ' + ACT[a] + '</button>'
+       : '<button class="btn-go" id="scanCard">عرض بطاقته</button>') +
+    '<button class="btn-back" id="scanAgain">مسح آخر</button>' +
+    '</div></div>';
+  if ($("scanGo")) $("scanGo").onclick = ()=>askConfirm(w, a);
+  if ($("scanCard")) $("scanCard").onclick = ()=>openWorker(w);
+  $("scanAgain").onclick = openScan;
+}
+async function startCamera(){
+  const msg = $("scanMsg");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    msg.textContent = "الكاميرا غير متاحة هنا، اكتب الرقم المطبوع يدوياً بالأسفل.";
+    return;
+  }
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia(
+      {video: {facingMode: "environment"}, audio: false});
+  } catch(e) {
+    msg.textContent = "لم تُفتح الكاميرا، اكتب الرقم المطبوع يدوياً بالأسفل.";
+    return;
+  }
+  const video = $("scanVideo");
+  if (!video) { stopScan(); return; }
+  video.srcObject = scanStream;
+  await video.play().catch(()=>{});
+  // قراءة الرقم المطبوع فقط بنص الكاميرا إن توفرت في الجهاز.
+  if (!("TextDetector" in window)) {
+    msg.textContent = "قراءة الرقم بالكاميرا غير متاحة في هذا الجهاز، " +
+      "اكتب الرقم المطبوع يدوياً بالأسفل.";
+    return;
+  }
+  msg.textContent = "وجّه الكاميرا إلى الرقم المطبوع على البطاقة…";
+  const detector = new window.TextDetector();
+  scanTimer = setInterval(async ()=>{
+    if (!scanStream || !video.videoWidth) return;
+    try {
+      const texts = await detector.detect(video);
+      const joined = texts.map(t=>t.rawValue || "").join(" ");
+      const w = findWorkerByText(joined);
+      if (w) showScanFound(w);
+    } catch(e) {}
+  }, 700);
+}
+function openScan(){
+  stopScan();
+  $("sheetBody").innerHTML =
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:9px">' +
+      'مسح بطاقة العامل</h3>' +
+    '<div class="scan-view"><video id="scanVideo" playsinline muted></video>' +
+      '<div class="scan-frame">الرقم المطبوع هنا</div></div>' +
+    '<p class="sub" id="scanMsg" style="color:var(--muted);font-size:12.5px;' +
+      'font-weight:700;margin-top:9px;line-height:1.8">يُقرأ الرقم المطبوع فقط، ' +
+      'وتأكيدك لازم قبل أي تسجيل.</p>' +
+    '<div id="scanResult"></div>' +
+    '<input class="reason" id="scanManual" inputmode="numeric" ' +
+      'placeholder="أو اكتب رقم البطاقة يدوياً (1001–1100)">' +
+    '<div class="sheet-actions">' +
+      '<button class="btn-back" id="scanBack">رجوع</button>' +
+      '<button class="btn-go" id="scanManualGo">عرض العامل</button>' +
+    '</div>';
+  $("scanBack").onclick = closeSheet;
+  $("scanManualGo").onclick = ()=>{
+    const w = findWorkerByText($("scanManual").value);
+    if (!w) {
+      showToast("لا عامل بهذا الرقم في قائمة اليوم.", "note", false);
+      return;
+    }
+    showScanFound(w);
+  };
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+  startCamera();
+}
+function openShare(){
+  const text = SUMMARY_TEXT ||
+    "لا ملخص مرسل من البرنامج بعد.";
+  $("sheetBody").innerHTML =
+    '<h3 style="font-size:16px;font-weight:900;margin-bottom:9px">' +
+      'ملخص اليوم</h3>' +
+    '<textarea class="summary-text" id="summaryText" readonly>' +
+      esc(text) + '</textarea>' +
+    '<div class="sheet-actions">' +
+      '<button class="btn-go" id="shareGo">مشاركة</button>' +
+      '<button class="btn-back" id="copyGo">نسخ</button>' +
+      '<button class="btn-back" id="downloadGo">تنزيل ملف</button>' +
+      '<button class="btn-back" id="shareBack">رجوع</button>' +
+    '</div>';
+  $("shareBack").onclick = closeSheet;
+  $("shareGo").onclick = async ()=>{
+    if (navigator.share) {
+      try { await navigator.share({title: "ملخص حضور اليوم", text: text}); }
+      catch(e) {}
+    } else {
+      $("copyGo").click();
+    }
+  };
+  $("copyGo").onclick = async ()=>{
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("نُسخ ملخص اليوم.", "note", false);
+    } catch(e) {
+      $("summaryText").select();
+      document.execCommand && document.execCommand("copy");
+      showToast("نُسخ ملخص اليوم.", "note", false);
+    }
+  };
+  $("downloadGo").onclick = ()=>{
+    const blob = new Blob([text], {type: "text/plain;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ملخص-حضور-اليوم.txt";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  };
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+}
+function loadQueue(){
+  try {
+    const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    return Array.isArray(q) ? q : [];
+  } catch(e) { return []; }
+}
+function saveQueue(q){
+  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch(e) {}
+  updateQueueBar();
+}
+function updateQueueBar(){
+  const q = loadQueue();
+  const bar = $("queueBar");
+  if (!bar) return;
+  bar.classList.toggle("show", q.length > 0);
+  if (q.length)
+    $("queueText").textContent = q.length +
+      " عملية محفوظة دون اتصال، لم تُسجل نهائياً بعد، " +
+      "وتُرسل عند عودة النت ولا «تم» إلا بعد تأكيد الكمبيوتر.";
+}
+function enqueueOffline(body, w, a){
+  const q = loadQueue();
+  if (!q.some(x=>x.body.request_id === body.request_id))
+    q.push({body: body, name: w.name || "", action: a});
+  saveQueue(q);
+}
+async function pollOp(requestId, w, a){
+  const deadline = Date.now() + 45000;
+  while (Date.now() < deadline) {
+    await new Promise(r=>setTimeout(r, 350));
+    let st = null;
+    try { st = await api("api/op-status", {request_id: requestId}); }
+    catch(e) { return "offline"; }
+    const op = st && st.data && st.data.op;
+    if (op && (op.status === "done" || op.status === "failed")) {
+      const result = op.result || {};
+      if (op.status === "done" && result.ok) {
+        undoInfo = (a !== "undo" && a !== "note" && result.undoable)
+          ? {worker: w, request_id: requestId} : null;
+        showToast(result.message ||
+          ("تم تسجيل " + ACT[a] + " " + (w.name || "")), a, !!undoInfo);
+        return "done";
+      }
+      undoInfo = null;
+      showToast(result.message || "لم يُسجل شيء.", a, false);
+      return "failed";
+    }
+  }
+  showToast("لم يصل تأكيد البرنامج بعد، فلا تعيد التسجيل. " +
+    "حدّث الصفحة بعد قليل لترى الحالة.", a, false);
+  return "timeout";
+}
+async function flushQueue(force){
+  if (flushing || !navigator.onLine) return;
+  if (!force && Date.now() - lastFlushAt < 15000) return;
+  let q = loadQueue();
+  if (!q.length) return;
+  const startLen = q.length;
+  lastFlushAt = Date.now();
+  flushing = true;
+  try {
+    for (const item of [...q]) {
+      let res = null;
+      try { res = await api("api/op", item.body); } catch(e) {}
+      if (!res || !res.data) break;  // النت ما زال مقطوعاً: تبقى بالطابور
+      if (!res.data.ok) {
+        q = q.filter(x=>x.body.request_id !== item.body.request_id);
+        saveQueue(q);
+        showToast(res.data.message || "عملية دون اتصال لم تُقبل.",
+                  item.action, false);
+        continue;
+      }
+      const outcome = await pollOp(item.body.request_id,
+        {id: item.body.worker_id, name: item.name}, item.action);
+      if (outcome === "offline") break;
+      if (outcome === "done" || outcome === "failed") {
+        q = q.filter(x=>x.body.request_id !== item.body.request_id);
+        saveQueue(q);
+      } else break;
+    }
+  } finally {
+    flushing = false;
+    updateQueueBar();
+    if (!busy && loadQueue().length !== startLen) loadState(false);
+  }
 }
 function destination(w,a){
   if (a==="entry") return "صفحة الخروج";
@@ -399,7 +1011,7 @@ function destination(w,a){
 }
 let confirmChoice = {};
 function askConfirm(w,a){
-  if (!pcOnline) {
+  if (!pcOnline && navigator.onLine) {
     showToast("برنامج الكمبيوتر غير متصل، فلا تسجيل الآن.", a, false);
     return;
   }
@@ -459,6 +1071,7 @@ function askConfirm(w,a){
   $("sheet").classList.add("open");
 }
 function closeSheet(){
+  stopScan();
   $("scrim").classList.remove("open");
   $("sheet").classList.remove("open");
 }
@@ -477,9 +1090,22 @@ async function submitOp(w, a, undoOf){
     absent_scope: confirmChoice.absent_scope || "",
     set_shift: confirmChoice.set_shift || 0,
     reason: reasonEl ? reasonEl.value.trim() : "",
+    note: confirmChoice.note || "",
+    offline: !navigator.onLine,
+    client_created_at_ms: Date.now(),
     undo_of: undoOf || ""};
-  let res = null;
-  try { res = await api("api/op", body); } catch(e) {}
+  let res = null, netFail = false;
+  try { res = await api("api/op", body); } catch(e) { netFail = true; }
+  if (netFail || !navigator.onLine && (!res || !res.data)) {
+    // دون اتصال: طابور محلي بنفس رقم الطلب، ولا «تم» نهائية الآن.
+    body.offline = true;
+    enqueueOffline(body, w, a);
+    busy = false;
+    closeSheet();
+    showToast("حُفظت العملية في طابور دون اتصال ولم تُسجل نهائياً بعد، " +
+      "وتُرسل عند عودة النت.", a, false);
+    return;
+  }
   if (!res || !res.data || !res.data.ok) {
     busy = false;
     closeSheet();
@@ -488,33 +1114,16 @@ async function submitOp(w, a, undoOf){
     return;
   }
   // انتظار تأكيد برنامج الكمبيوتر: لا «تم» قبل حفظه المتحقق
-  const deadline = Date.now() + 45000;
-  while (Date.now() < deadline) {
-    await new Promise(r=>setTimeout(r, 350));
-    let st = null;
-    try { st = await api("api/op-status", {request_id: requestId}); }
-    catch(e) {}
-    const op = st && st.data && st.data.op;
-    if (op && (op.status==="done" || op.status==="failed")) {
-      busy = false;
-      closeSheet();
-      const result = op.result || {};
-      if (op.status==="done" && result.ok) {
-        undoInfo = (a!=="undo" && result.undoable)
-          ? {worker: w, request_id: requestId} : null;
-        showToast(result.message || ("تم تسجيل "+ACT[a]+" "+w.name),
-                  a, !!undoInfo);
-      } else {
-        undoInfo = null;
-        showToast(result.message || "لم يُسجل شيء.", a, false);
-      }
-      loadState(false);
-      return;
-    }
-  }
+  const outcome = await pollOp(requestId, w, a);
   busy = false;
   closeSheet();
-  showToast("لم يصل تأكيد البرنامج بعد، فلا تعيد التسجيل. حدّث الصفحة بعد قليل لترى الحالة.", a, false);
+  if (outcome === "offline") {
+    body.offline = true;
+    enqueueOffline(body, w, a);
+    showToast("انقطع النت قبل تأكيد الكمبيوتر، فالعملية في الطابور " +
+      "ولم تُسجل نهائياً بعد.", a, false);
+    return;
+  }
   loadState(false);
 }
 function showToast(msg, a, withUndo){
@@ -550,8 +1159,44 @@ $("shifts").onclick = e=>{
   shiftF = b.dataset.f;
   render();
 };
+function paintQuick(){
+  const b = $("quickBtn");
+  b.classList.toggle("on", quickMode);
+  b.setAttribute("aria-pressed", quickMode ? "true" : "false");
+  b.textContent = quickMode
+    ? "تحضير سريع: يعمل (ضغطة واحدة)" : "تحضير سريع: مطفي";
+}
+$("quickBtn").onclick = ()=>{
+  quickMode = !quickMode;
+  try { localStorage.setItem(QUICK_KEY, quickMode ? "1" : "0"); } catch(e) {}
+  paintQuick();
+  showToast(quickMode
+    ? "التحضير السريع يعمل: ضغطة واحدة بلا تأكيد، والتراجع متاح بعد التسجيل."
+    : "التحضير السريع مطفي: التأكيد قبل كل تسجيل.", "note", false);
+};
+$("scanBtn").onclick = openScan;
+$("centerBtn").onclick = ()=>{
+  $("centerPanel").classList.toggle("show");
+  renderCenter();
+};
+$("centerTabs").onclick = e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#centerTabs button")
+    .forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  centerTab = b.dataset.tab;
+  renderCenter();
+};
+$("dayNoteBtn").onclick = openDayNote;
+$("shareBtn").onclick = openShare;
+$("queueFlush").onclick = ()=>flushQueue(true);
+window.addEventListener("online", ()=>{ flushQueue(true); loadState(false); });
+window.addEventListener("offline", updateQueueBar);
+paintQuick();
+updateQueueBar();
 loadState(true);
 setInterval(()=>{ if (!busy) loadState(false); }, 5000);
+setInterval(tickCountdown, 1000);
 </script>
 
 </body>
