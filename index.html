@@ -3,8 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>حضور اليوم — موظفين 2</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js?64"></script>
+<script>
+/* منع سحب النزول من أول لحظة، قبل رسم الصفحة، لآيفون تحديداً:
+   الاستدعاء المتأخر في آخر الصفحة قد يصل بعد أن يبدأ السحب،
+   وسكربت تلقرام المخزن قديماً بلا هذه الدالة فيفشل بصمت. */
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg) return;
+  function lock(){
+    try { tg.ready(); } catch(e) {}
+    try {
+      if (!tg.isVersionAtLeast || tg.isVersionAtLeast("7.7"))
+        tg.disableVerticalSwipes();
+    } catch(e) {}
+    try { if (!tg.isExpanded) tg.expand(); } catch(e) {}
+  }
+  lock();
+  try { tg.onEvent("viewportChanged", lock); } catch(e) {}
+  document.addEventListener("DOMContentLoaded", lock);
+  window.addEventListener("load", lock);
+  window.addEventListener("pageshow", lock);
+  var n = 0, iv = setInterval(function(){ lock(); if (++n >= 10) clearInterval(iv); }, 1000);
+  window.__lockTelegramSwipe = lock;
+})();
+</script>
 <style>
   :root{
     --indigo:#4f46e5;--indigo2:#6366f1;--violet:#7c3aed;--emerald:#059669;--amber:#d97706;
@@ -403,7 +428,8 @@
 
 <p class="foot">اضغط صف أي عامل لعرض بطاقته وخريطة شهره وإجازاته ومخالفاته وملاحظاته.<br>
 كل عامل يظهر في صفحة واحدة فقط: الدخول ثم الخروج ثم انتهى، وعامل الشفتين يرجع بعد خروج الظهر لصفحة الدخول للفترة الثانية.<br>
-شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. لا يُقال «تم» إلا بعد حفظ البرنامج على الكمبيوتر وتأكيده.</p>
+شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. لا يُقال «تم» إلا بعد حفظ البرنامج على الكمبيوتر وتأكيده.<br>
+<span id="pageVersion">نسخة الصفحة 3.12</span></p>
 </div>
 
 <div class="toast" id="toast" role="status">
@@ -431,6 +457,31 @@ if (tg) {
   lockTelegramSwipe();
   try { tg.onEvent("viewportChanged", lockTelegramSwipe); } catch(e) {}
 }
+/* حارس لمس لآيفون: السحب للأسفل والصفحة في أولها هو ما يصغّر
+   التطبيق المصغر عنده، فنمنعه من الوصول لتلقرام ما لم يكن داخل
+   قائمة تمرّر فعلاً ولها موضع تمرير تنزل منه. */
+(function(){
+  let startY = null;
+  document.addEventListener("touchstart", e => {
+    startY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+  }, {passive:true});
+  document.addEventListener("touchmove", e => {
+    if (startY == null || !e.touches || !e.touches[0]) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy <= 0) return;
+    let el = e.target;
+    while (el && el !== document.body) {
+      if (el.scrollHeight > el.clientHeight + 2 &&
+          /auto|scroll/.test(getComputedStyle(el).overflowY)) {
+        if (el.scrollTop > 0) return;
+        break;
+      }
+      el = el.parentElement;
+    }
+    if ((window.scrollY || document.documentElement.scrollTop || 0) <= 0)
+      e.preventDefault();
+  }, {passive:false});
+})();
 const INIT_DATA = tg ? (tg.initData || "") : "";
 const $ = id => document.getElementById(id);
 const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع", note:"ملاحظة", cancel_last:"إلغاء آخر تحضيرة", bulk:"تحضير جماعي"};
