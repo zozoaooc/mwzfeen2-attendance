@@ -386,6 +386,32 @@
   .day-grid button.today{outline:2.5px solid var(--amber);outline-offset:1px}
   .feat-title{font-size:17px;font-weight:900;margin-bottom:4px}
   .feat-sub{color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.8}
+  .offshift{margin-top:14px;background:#fef2f2;border:1.5px solid #fecaca;border-radius:20px;padding:13px 14px}
+  .offshift h2{font-size:16px;font-weight:900;color:var(--red);display:flex;align-items:center;gap:8px}
+  .offshift .cnt{background:var(--red);color:#fff;border-radius:99px;min-width:27px;height:27px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:14px;padding:0 7px}
+  .offshift .sub2{color:#991b1b;font-size:12px;font-weight:700;margin:3px 0 9px}
+  .off-row{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #fecaca;
+    border-radius:15px;padding:9px 11px;margin-top:7px}
+  .off-row .who{flex:1;min-width:0}
+  .off-row b{display:block;font-size:14px;font-weight:900}
+  .off-row small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;line-height:1.7}
+  .off-row .fix{border:0;border-radius:12px;padding:10px 15px;font-family:inherit;font-weight:900;
+    font-size:13px;color:#fff;background:linear-gradient(145deg,var(--indigo2),var(--indigo))}
+  .off-time{color:var(--red);font-weight:900}
+  #bottomNav button{position:relative}
+  .nav-badge{position:absolute;top:3px;inset-inline-end:9px;background:var(--red);color:#fff;
+    border-radius:99px;min-width:21px;height:21px;display:inline-flex;align-items:center;
+    justify-content:center;font-size:11.5px;font-weight:900;padding:0 5px}
+  .confirm-box.off{background:#fef2f2;border:1.5px solid #fecaca;border-radius:19px;padding:16px 13px}
+  .confirm-box.off .warn-ic{width:58px;height:58px;margin:0 auto 9px;border-radius:50%;
+    background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:32px;font-weight:900}
+  .confirm-box.off p{color:#991b1b}
+  .btn-danger{border:0;border-radius:15px;padding:14px;font-family:inherit;font-weight:900;
+    font-size:15px;color:#fff;background:var(--red);flex:1}
+  .btn-plain{border:1.5px solid var(--line);border-radius:15px;padding:14px;font-family:inherit;
+    font-weight:900;font-size:15px;color:var(--muted);background:#fff;flex:1}
 </style>
 </head>
 <body>
@@ -454,6 +480,12 @@
 
 
 
+<section class="offshift view-workers" id="offShiftBox" style="display:none" aria-label="حُضّر في غير دوامه">
+  <h2>⚠ حُضّر في غير دوامه <span class="cnt" id="offShiftCount">0</span></h2>
+  <div class="sub2">دخولهم خارج دوامهم، راجعهم وصحّح الخطأ منهم</div>
+  <div id="offShiftList"></div>
+</section>
+
 <nav class="pages view-workers" id="pages" aria-label="صفحات الحضور">
   <button data-page="entry" class="on"><svg><use href="#i-enter"/></svg>الدخول <span class="n" id="nEntry">0</span></button>
   <button data-page="exit"><svg><use href="#i-exit"/></svg>الخروج <span class="n" id="nExit">0</span></button>
@@ -510,10 +542,10 @@
 <p class="foot view-more">اضغط صف أي عامل لعرض بطاقته وخريطة شهره وإجازاته ومخالفاته وملاحظاته.<br>
 كل عامل يظهر في صفحة واحدة فقط: الدخول ثم الخروج ثم انتهى، وعامل الشفتين يرجع بعد خروج الظهر لصفحة الدخول للفترة الثانية.<br>
 شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. لا يُقال «تم» إلا بعد حفظ البرنامج على الكمبيوتر وتأكيده.<br>
-<span id="pageVersion">نسخة الصفحة 3.18</span></p>
+<span id="pageVersion">نسخة الصفحة 3.19</span></p>
 <nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
   <button data-view="today" class="on"><svg><use href="#i-done"/></svg>اليوم</button>
-  <button data-view="workers"><svg><use href="#i-users"/></svg>العمال</button>
+  <button data-view="workers"><svg><use href="#i-users"/></svg>العمال <span class="nav-badge" id="offShiftBadge" style="display:none">0</span></button>
   <button data-view="bulk"><svg><use href="#i-users"/></svg>الجماعي</button>
   <button data-view="more"><svg><use href="#i-search"/></svg>المزيد</button>
 </nav>
@@ -600,6 +632,97 @@ const DEEP_WORKER = (()=>{ try {
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,
   c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function shiftTxt(s){return s===1?"شفت واحد":(s===2?"شفتان":"لم يُحدد شفته");}
+/* «في غير دوامه» بتعريف المستخدم: قبل بداية فترته بساعة أو أقل
+   عادي، وداخل فترته عادي، والمشكلة بعد خروجه وانتهاء دوامه ثم
+   تحضيره أو قبل فترته بأكثر من ساعة. الفترات من البرنامج نفسه
+   (استثنائي وليلي وجمعة) فلا تنبيه كاذب. */
+function workerPeriods(w){
+  if (Array.isArray(w.periods) && w.periods.length) return w.periods;
+  return w.shift===2 ? [[540,720],[960,1440]] : [[720,1440]];
+}
+function offShiftNow(w, when){
+  if (!w || !w.shift) return false;
+  const d = when || new Date();
+  const m = d.getHours()*60 + d.getMinutes();
+  return !workerPeriods(w).some(p=> m >= p[0]-60 && m <= p[1]);
+}
+function clockAr(t){
+  const m = String(t||"").match(/(\d{1,2}):(\d{2})/);
+  if (!m) return String(t||"");
+  const h = Number(m[1]);
+  if (h===0 && m[2]==="00") return "12:00 صباحاً";
+  const suf = h>=5&&h<12 ? "صباحاً" : h>=12&&h<=14 ? "ظهراً"
+    : h>=15&&h<18 ? "عصراً" : h>=18&&h<20 ? "مغرباً" : "ليلاً";
+  return (h%12||12) + ":" + m[2] + " " + suf;
+}
+function nowAr(){ const d=new Date();
+  return clockAr(String(d.getHours()).padStart(2,"0")+":"+
+    String(d.getMinutes()).padStart(2,"0")); }
+function offShiftWorkers(){
+  return WORKERS.filter(w=>Array.isArray(w.off_shift) &&
+    w.off_shift.length);
+}
+function renderOffShift(){
+  const rows = offShiftWorkers();
+  const box = $("offShiftBox"), badge = $("offShiftBadge");
+  if (badge) {
+    badge.style.display = rows.length ? "" : "none";
+    badge.textContent = rows.length;
+  }
+  if (!box) return;
+  box.style.display = rows.length ? "" : "none";
+  if (!rows.length) { $("offShiftList").innerHTML = ""; return; }
+  $("offShiftCount").textContent = rows.length;
+  $("offShiftList").innerHTML = rows.map(w=>
+    w.off_shift.map(e=>
+      '<div class="off-row"><span class="who"><b>' + esc(w.name) +
+      ' <bdi>(' + w.id + ')</bdi></b><small>دوامه ' +
+      esc(w.shift_label || shiftTxt(w.shift)) + '، حُضّر ' +
+      '<span class="off-time">' + esc(clockAr(e.time)) + '</span>' +
+      (e.by ? ' · حضّره <span style="color:' +
+        esc(e.by_color || "inherit") + ';font-weight:900">' +
+        esc(e.by) + '</span>' : '') +
+      '</small></span>' +
+      '<button class="fix" data-fix="' + w.id + '">تصحيح</button></div>'
+    ).join("")).join("");
+  $("offShiftList").querySelectorAll("[data-fix]").forEach(b=>
+    b.onclick = ()=>{
+      const w = WORKERS.find(x=>String(x.id) === b.dataset.fix);
+      if (w) openEditWorker(w);
+    });
+}
+function openEditWorker(w){
+  FEAT = {type: "edit_attendance", worker: w, day: todayDay()};
+  paintFeatureForm();
+}
+function askOffShiftConfirm(w){
+  if (!pcOnline && navigator.onLine) {
+    showToast("برنامج الكمبيوتر غير متصل، فلا تسجيل الآن.",
+              "entry", false);
+    return;
+  }
+  current = w;
+  $("sheetBody").innerHTML =
+    '<div class="confirm-box off"><div class="warn-ic">!</div>' +
+    '<p>انتبه، هذا تحضير في غير دوامه<br>' + esc(w.name) +
+    ' <bdi>(' + w.id + ')</bdi></p>' +
+    '<p class="sub">دوامه ' + esc(w.shift_label || shiftTxt(w.shift)) +
+    '، والآن ' + nowAr() + '<br>هل أنت متأكد أنك تقصده هو؟</p>' +
+    '<div class="confirm-row">' +
+      '<button class="btn-danger" id="offNo">إلغاء، خطأ</button>' +
+      '<button class="btn-plain" id="offYes">نعم، حضّره</button>' +
+    '</div></div>';
+  $("offNo").onclick = ()=>{
+    closeSheet();
+    showToast("أُلغي، لم يُسجل دخول " + w.name + ".", "entry", false);
+  };
+  $("offYes").onclick = ()=>{
+    confirmChoice = {off_shift_confirmed: 1};
+    submitOp(w, "entry");
+  };
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+}
 const API_BASE =
   "https://uobwbzunqwssjsgrojyb.supabase.co/functions/v1/mwzfeen2-attendance/";
 async function api(path, body){
@@ -798,13 +921,19 @@ function rowHTML(w){
     acts = '<button class="a-entry" data-a="entry" aria-label="دخول '+esc(w.name)+'"><svg><use href="#i-enter"/></svg>دخول</button>' +
            '<button class="a-absent" data-a="absent" aria-label="غياب '+esc(w.name)+'"><svg><use href="#i-absent"/></svg>غياب</button>';
   } else if (w.page === "exit") {
-    meta += " · دخل <bdi>"+esc(w.in_at||"")+"</bdi>" +
+    const offIn = (w.off_shift||[]).some(e=>e.time===w.in_at);
+    meta += " · دخل " + (offIn
+      ? '<span class="off-time">⚠ في غير دوامه <bdi>'+esc(w.in_at||"")+"</bdi></span>"
+      : "<bdi>"+esc(w.in_at||"")+"</bdi>") +
       (w.late ? ' · <span class="late">متأخر</span>' : "") +
       (w.day_label ? " · " + esc(w.day_label) : "");
     acts = '<button class="a-exit wide" data-a="exit" aria-label="خروج '+esc(w.name)+'"><svg><use href="#i-exit"/></svg>خروج</button>';
   } else {
     meta += " · " + esc(w.status_text || "");
-    if (w.in_at) meta += " · دخل <bdi>"+esc(w.in_at)+"</bdi>";
+    if (w.in_at) meta += " · دخل " + ((w.off_shift||[])
+      .some(e=>e.time===w.in_at)
+      ? '<span class="off-time">⚠ في غير دوامه <bdi>'+esc(w.in_at)+"</bdi></span>"
+      : "<bdi>"+esc(w.in_at)+"</bdi>");
     if (w.out_at) meta += " · خرج <bdi>"+esc(w.out_at)+"</bdi>";
     if (w.late) meta += ' · <span class="late">متأخر</span>';
     chip = w.absent
@@ -820,6 +949,7 @@ function rowHTML(w){
 }
 function render(){
   summary();
+  renderOffShift();
   $("pageHint").textContent = HINT[page];
   const q = $("q").value.trim(), list = $("list");
   list.innerHTML = "";
@@ -855,6 +985,7 @@ function defaultChoice(w, a){
   return c;
 }
 function actOn(w, a){
+  if (a === "entry" && offShiftNow(w)) { askOffShiftConfirm(w); return; }
   // وضع التحضير السريع الاختياري: ضغطة واحدة بلا تأكيد، مع تراجع
   // بعد تأكيد الكمبيوتر. عامل بلا شفت يحتاج اختيار شفته فيبقى التأكيد.
   if (quickMode && !(a === "entry" && !w.shift)) {
@@ -1415,6 +1546,44 @@ function confirmBulk(){
     return;
   }
   const chosen = WORKERS.filter(w=>bulkSel.has(w.id));
+  if (bulkAction === "entry") {
+    const odd = chosen.filter(w=>offShiftNow(w));
+    if (odd.length) {
+      sheetMode = "bulk-confirm";
+      $("sheetBody").innerHTML =
+        '<div class="confirm-box off"><div class="warn-ic">!</div>' +
+        '<p>في المجموعة ' + odd.length + ' في غير دوامهم</p>' +
+        '<p class="sub">' + odd.map(w=>esc(w.name) + ' <bdi>(' +
+          w.id + ')</bdi> دوامه ' +
+          esc(w.shift_label || shiftTxt(w.shift))).join("<br>") +
+        '<br>والآن ' + nowAr() + '. الطبيعيون لا يتعطلون: ' +
+        'استبعد الشاذين أو أكّد الكل.</p>' +
+        '<div class="confirm-row">' +
+        '<button class="btn-danger" id="bulkExclude">' +
+        'استبعاد الشاذين وتسجيل الباقين</button></div>' +
+        '<div class="confirm-row" style="margin-top:8px">' +
+        '<button class="btn-back" id="bulkOffBack">رجوع</button>' +
+        '<button class="btn-plain" id="bulkAll">تأكيد الكل</button>' +
+        '</div></div>';
+      $("bulkOffBack").onclick = ()=>{
+        sheetMode = "bulk"; paintBulk(true);
+      };
+      $("bulkExclude").onclick = ()=>{
+        odd.forEach(w=>bulkSel.delete(w.id));
+        if (!bulkSel.size) {
+          closeSheet();
+          showToast("استُبعد الشاذون كلهم، لم يُسجل شيء.",
+                    "bulk", false);
+          return;
+        }
+        confirmBulk();
+      };
+      $("bulkAll").onclick = ()=>submitBulk(odd.map(w=>w.id));
+      $("scrim").classList.add("open");
+      $("sheet").classList.add("open");
+      return;
+    }
+  }
   sheetMode = "bulk-confirm";
   $("sheetBody").innerHTML =
     '<div class="bulk-confirm"><div class="confirm-box">' +
@@ -1433,17 +1602,25 @@ function confirmBulk(){
   $("bulkConfirmBack").onclick = ()=>{
     sheetMode = "bulk"; paintBulk(true);
   };
-  $("go").onclick = submitBulk;
+  $("go").onclick = ()=>submitBulk([]);
 }
-async function submitBulk(){
+async function submitBulk(confirmedIds){
   if (busy) return;
   busy = true;
   const go = $("go");
   if (go) { go.disabled = true; go.textContent = "جارٍ التسجيل…"; }
   const requestId = newRequestId();
-  const body = {request_id: requestId, action: "bulk", worker_id: 0,
+  let body = {request_id: requestId, action: "bulk", worker_id: 0,
     worker_ids: [...bulkSel], bulk_action: bulkAction,
     offline: !navigator.onLine, client_created_at_ms: Date.now()};
+  if (confirmedIds && confirmedIds.length) {
+    body = {request_id: requestId, action: "note", worker_id: 0,
+      note: "OP1:" + JSON.stringify({a: "bulk",
+        worker_ids: [...bulkSel], bulk_action: bulkAction,
+        off_shift_confirmed_ids: confirmedIds}),
+      offline: body.offline,
+      client_created_at_ms: body.client_created_at_ms};
+  }
   const w = {id: 0, name: "المجموعة"};
   let res = null, netFail = false;
   try { res = await api("api/op", body); } catch(e) { netFail = true; }
@@ -1615,6 +1792,7 @@ function destination(w,a){
 }
 let confirmChoice = {};
 function askConfirm(w,a){
+  if (a === "entry" && offShiftNow(w)) { askOffShiftConfirm(w); return; }
   if (!pcOnline && navigator.onLine) {
     showToast("برنامج الكمبيوتر غير متصل، فلا تسجيل الآن.", a, false);
     return;
@@ -1699,7 +1877,7 @@ async function submitOp(w, a, undoOf){
   if (go) { go.disabled = true; go.textContent = "جارٍ التسجيل…"; }
   const requestId = newRequestId();
   const reasonEl = $("reasonInput");
-  const body = {request_id: requestId, action: a, worker_id: w.id,
+  let body = {request_id: requestId, action: a, worker_id: w.id,
     absent_scope: confirmChoice.absent_scope || "",
     set_shift: confirmChoice.set_shift || 0,
     reason: reasonEl ? reasonEl.value.trim() : "",
@@ -1707,6 +1885,17 @@ async function submitOp(w, a, undoOf){
     offline: !navigator.onLine,
     client_created_at_ms: Date.now(),
     undo_of: undoOf || ""};
+  if (confirmChoice.off_shift_confirmed) {
+    // تأكيد الدخول الشاذ يمر بمغلف OP1 لأن خدمة الصفحة الحية
+    // لا تقبل الحقل الجديد بعد؛ البرنامج يفكه وينفذ وينبّه الكل.
+    body = {request_id: requestId, action: "note", worker_id: w.id,
+      note: "OP1:" + JSON.stringify({a: a,
+        off_shift_confirmed: 1,
+        absent_scope: body.absent_scope,
+        set_shift: body.set_shift}),
+      offline: body.offline,
+      client_created_at_ms: body.client_created_at_ms};
+  }
   let res = null, netFail = false;
   try { res = await api("api/op", body); } catch(e) { netFail = true; }
   if (netFail || !navigator.onLine && (!res || !res.data)) {
