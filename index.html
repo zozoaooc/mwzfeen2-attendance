@@ -365,6 +365,27 @@
     border-color:transparent;font-size:17px;box-shadow:0 10px 22px #05966945}
   .keypad .k-go:disabled{opacity:.45;box-shadow:none}
   .keypad-hint{text-align:center;color:var(--muted);font-size:12px;font-weight:700;margin-top:11px}
+  /* شاشة المزيد بعد تلخيص أزرار البوت فيها (3.18) */
+  .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .more-card{min-height:74px;border-radius:17px;border:1.5px solid #d7daf3;background:#fff;
+    color:#312e81;font-size:14px;font-weight:900;box-shadow:0 4px 14px #312e810f;
+    padding:10px 12px;text-align:right;display:flex;flex-direction:column;gap:5px;justify-content:center}
+  .more-card small{color:var(--muted);font-size:11px;font-weight:700;line-height:1.5}
+  .more-card:active{transform:scale(.97)}
+  .more-card .dot{width:11px;height:11px;border-radius:50%}
+  .field{margin-top:11px}
+  .field label{display:block;font-size:12.5px;font-weight:900;color:var(--indigo);margin-bottom:6px}
+  .field input,.field select{width:100%;min-height:50px;border:2px solid #e2e8f0;border-radius:13px;
+    padding:10px 13px;font-size:16px;font-family:inherit;outline:none;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus{border-color:var(--indigo2)}
+  .pick-list{max-height:38dvh;overflow-y:auto;display:grid;gap:7px;margin-top:9px;overscroll-behavior:contain}
+  .day-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+  .day-grid button{min-height:44px;border:0;border-radius:11px;font-size:13px;font-weight:900;
+    font-family:inherit;font-variant-numeric:tabular-nums;background:#e2e8f0;color:#475569}
+  .day-grid button.on{background:linear-gradient(145deg,var(--indigo2),var(--indigo));color:#fff}
+  .day-grid button.today{outline:2.5px solid var(--amber);outline-offset:1px}
+  .feat-title{font-size:17px;font-weight:900;margin-bottom:4px}
+  .feat-sub{color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.8}
 </style>
 </head>
 <body>
@@ -459,11 +480,19 @@
 </nav>
 
 <main class="list view-workers" id="list"></main>
-<nav class="tools tools-secondary view-more" aria-label="أدوات إضافية">
-  <button id="centerBtn">مركز الإجازات والمخالفات</button>
-  <button id="dayNoteBtn">ملاحظة لليوم</button>
-  <button id="shareBtn">مشاركة ملخص اليوم</button>
-  <button id="keypadBtn2">لوحة أرقام التحضير</button>
+<nav class="more-grid view-more" aria-label="كل المميزات ملخصة هنا">
+  <button class="more-card" id="cardSummary"><span class="dot" style="background:var(--indigo)"></span>ملخص اليوم<small>لوحة قيادة اليوم ونسبة الحضور</small></button>
+  <button class="more-card" id="cardMissing"><span class="dot" style="background:var(--red)"></span>لم يُحضّروا اليوم<small>من لم يُسجل دخولهم بعد</small></button>
+  <button class="more-card" id="cardNoExit"><span class="dot" style="background:var(--red)"></span>من لم يخرج<small>الداخلون الآن بانتظار الخروج</small></button>
+  <button class="more-card" id="centerBtn"><span class="dot" style="background:var(--amber)"></span>مخالفات وإجازات<small>مركز الإجازات والمخالفات والخصومات</small></button>
+  <button class="more-card" id="cardDayAttend"><span class="dot" style="background:var(--violet)"></span>تحضير يوم معين<small>يوم من الفترة: دخول أو خروج أو غياب</small></button>
+  <button class="more-card" id="cardEdit"><span class="dot" style="background:var(--violet)"></span>تعديل تحضير عامل<small>الأوقات أو الحالة أو الإلغاء، بسبب إلزامي</small></button>
+  <button class="more-card" id="cardTodaySched"><span class="dot" style="background:var(--violet)"></span>دوام اليوم الاستثنائي<small>شفت واحد أو شفتان أو عمل ليلاً أو وقت يدوي</small></button>
+  <button class="more-card" id="cardChangeShift"><span class="dot" style="background:var(--violet)"></span>تغيير شفت عامل<small>من اليوم أم من بكرة؟</small></button>
+  <button class="more-card" id="cardAddWorker"><span class="dot" style="background:var(--emerald)"></span>إضافة عامل<small>الاسم والشفت، أول خانة فارغة</small></button>
+  <button class="more-card" id="dayNoteBtn"><span class="dot" style="background:var(--grey)"></span>ملاحظة لليوم<small>ملاحظات اليوم كله</small></button>
+  <button class="more-card" id="shareBtn"><span class="dot" style="background:var(--grey)"></span>مشاركة ملخص اليوم<small>مشاركة أو نسخ أو تنزيل</small></button>
+  <button class="more-card" id="cardCancelLast"><span class="dot" style="background:var(--amber)"></span>إلغاء آخر تحضيرة<small>آخر عملية لعامل واحد فقط</small></button>
 </nav>
 
 <section class="panel view-more" id="centerPanel" aria-label="مركز الإجازات والمخالفات">
@@ -481,7 +510,7 @@
 <p class="foot view-more">اضغط صف أي عامل لعرض بطاقته وخريطة شهره وإجازاته ومخالفاته وملاحظاته.<br>
 كل عامل يظهر في صفحة واحدة فقط: الدخول ثم الخروج ثم انتهى، وعامل الشفتين يرجع بعد خروج الظهر لصفحة الدخول للفترة الثانية.<br>
 شفت واحد <bdi>12–12</bdi>، شفتان <bdi>9–12</bdi> و<bdi>4–12</bdi>، والجمعة <bdi>2–12</bdi>، والسماح 10 دقائق. لا يُقال «تم» إلا بعد حفظ البرنامج على الكمبيوتر وتأكيده.<br>
-<span id="pageVersion">نسخة الصفحة 3.15</span></p>
+<span id="pageVersion">نسخة الصفحة 3.18</span></p>
 <nav class="bottom-nav" id="bottomNav" aria-label="التنقل الرئيسي">
   <button data-view="today" class="on"><svg><use href="#i-done"/></svg>اليوم</button>
   <button data-view="workers"><svg><use href="#i-users"/></svg>العمال</button>
@@ -542,7 +571,9 @@ if (tg) {
 })();
 const INIT_DATA = tg ? (tg.initData || "") : "";
 const $ = id => document.getElementById(id);
-const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع", note:"ملاحظة", cancel_last:"إلغاء آخر تحضيرة", bulk:"تحضير جماعي"};
+const ACT = {entry:"دخول", exit:"خروج", absent:"غياب", undo:"تراجع", note:"ملاحظة", cancel_last:"إلغاء آخر تحضيرة", bulk:"تحضير جماعي",
+  day_attend:"تحضير يوم معين", edit_attendance:"تعديل تحضير عامل", today_schedule:"دوام اليوم الاستثنائي",
+  change_shift:"تغيير شفت عامل", add_worker:"إضافة عامل"};
 const ICON = {entry:"#i-enter", exit:"#i-exit", absent:"#i-absent", undo:"#i-done", note:"#i-done", cancel_last:"#i-absent", bulk:"#i-users"};
 const QUEUE_KEY = "mwzfeen2_offline_queue_v1";
 const QUICK_KEY = "mwzfeen2_quick_mode_v1";
@@ -562,6 +593,9 @@ let centerTab = "leaves", flushing = false, lastFlushAt = 0;
 let quickMode = false;
 try { quickMode = localStorage.getItem(QUICK_KEY) === "1"; } catch(e) {}
 let current = null, undoInfo = null, toastTimer = null, busy = false;
+const DEEP_WORKER = (()=>{ try {
+  return new URLSearchParams(location.search).get("worker") || "";
+} catch(e) { return ""; } })();
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,
   c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -620,6 +654,10 @@ async function loadState(first){
   renderCenter();
   updateQueueBar();
   if (sheetMode === "bulk") paintBulk(true);
+  if (first && DEEP_WORKER) {
+    const dw = WORKERS.find(x=>String(x.id) === DEEP_WORKER);
+    if (dw) { showView("workers"); openWorker(dw); }
+  }
   if (sheetMode === "keypad" && $("keypadNum")) paintKeypad();
   if ($("sheet").classList.contains("open")) window.scrollTo(0, winY);
   flushQueue();
@@ -848,7 +886,8 @@ function openStatList(kind){
   const defs = {
     present: ["الحاضرون", w=>w.entered],
     late: ["المتأخرون", w=>w.late],
-    absent: ["من لم يحضر", w=>!w.entered]};
+    absent: ["من لم يحضر", w=>!w.entered],
+    inside: ["من لم يخرج", w=>w.page==="exit"]};
   const def = defs[kind] || defs.present;
   const rows = WORKERS.filter(def[1]);
   $("sheetBody").innerHTML =
@@ -1851,7 +1890,431 @@ function openKeypad(){
   lockSheet(true);
 }
 $("keypadBtn").onclick = openKeypad;
-$("keypadBtn2").onclick = openKeypad;
+$("cardSummary").onclick = ()=>showView("today");
+$("cardMissing").onclick = ()=>openStatList("absent");
+$("cardNoExit").onclick = ()=>openStatList("inside");
+$("cardDayAttend").onclick = ()=>openFeature("day_attend");
+$("cardEdit").onclick = ()=>openFeature("edit_attendance");
+$("cardTodaySched").onclick = ()=>openFeature("today_schedule");
+$("cardChangeShift").onclick = ()=>openFeature("change_shift");
+$("cardAddWorker").onclick = ()=>openFeature("add_worker");
+$("cardCancelLast").onclick = openCancelLast;
+
+/* ===== المميزات الخمس المنقولة من كيبورد البوت (3.18) =====
+   ترسل بمغلف OP1 داخل ملاحظة منظمة لأن خدمة الصفحة الحية لا
+   تقبل بعدُ أسماء الإجراءات الجديدة؛ البرنامج يفك المغلف
+   وينفذ بمنطق البوت نفسه، ولا «تم» إلا بعد حفظه المتحقق. */
+let FEAT = null;
+function periodDays(){
+  const d = (DASHBOARD && DASHBOARD.period_days) || [];
+  if (d.length) return d;
+  const w = WORKERS[0];
+  return w && w.detail && w.detail.month
+    ? w.detail.month.map(x=>x.day) : [];
+}
+function todayDay(){
+  return (DASHBOARD && DASHBOARD.today_day) || new Date().getDate();
+}
+function openSheetHTML(html){
+  sheetMode = "feature";
+  $("sheetBody").innerHTML = html;
+  $("scrim").classList.add("open");
+  $("sheet").classList.add("open");
+  lockSheet(true);
+}
+function pickerHTML(){
+  return '<div class="search-wrap"><svg><use href="#i-search"/></svg>' +
+    '<input class="search" id="featQ" type="search" ' +
+    'placeholder="ابحث برقم العامل أو اسمه…" aria-label="بحث عن عامل"></div>' +
+    '<div class="pick-list" id="featList"></div>';
+}
+function paintPicker(onPick){
+  const q = ($("featQ").value || "").trim();
+  const rows = WORKERS.filter(w=>!q || w.name.includes(q) ||
+    String(w.id).includes(q));
+  $("featList").innerHTML = rows.length ? rows.map(w=>
+    '<button class="bulk-row" data-id="' + w.id + '">' +
+    '<span class="who"><b>' + esc(w.name) + '</b><small><bdi>' +
+    w.id + '</bdi> · ' + shiftTxt(w.shift) + '</small></span>' +
+    '<span class="bulk-check">›</span></button>').join("")
+    : '<p class="feat-sub" style="text-align:center;padding:12px">' +
+      'لا عامل يطابق بحثك.</p>';
+  $("featList").onclick = e=>{
+    const b = e.target.closest(".bulk-row"); if (!b) return;
+    const w = WORKERS.find(x=>String(x.id) === b.dataset.id);
+    if (w) onPick(w);
+  };
+}
+function bindPicker(onPick){
+  $("featQ").oninput = ()=>paintPicker(onPick);
+  paintPicker(onPick);
+}
+function dayGridHTML(sel){
+  const td = todayDay();
+  return '<div class="day-grid" id="featDays">' + periodDays().map(d=>
+    '<button data-day="' + d + '" class="' +
+    (d === sel ? "on" : "") + (d === td ? " today" : "") + '">' +
+    d + (d === td ? " اليوم" : "") + '</button>').join("") + '</div>';
+}
+function segHTML(id, options, sel){
+  return '<nav class="seg" id="' + id + '">' + options.map(o=>
+    '<button data-v="' + o[0] + '"' +
+    (o[0] === sel ? ' class="on"' : "") + '>' + o[1] +
+    '</button>').join("") + '</nav>';
+}
+function bindSeg(id, fn){
+  $(id).onclick = e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    $(id).querySelectorAll("button").forEach(x=>
+      x.classList.toggle("on", x === b));
+    fn(b.dataset.v);
+  };
+}
+function featHead(title, sub){
+  return '<h3 class="feat-title">' + title + '</h3>' +
+    '<p class="feat-sub">' + sub + '</p>';
+}
+function featActions(goLabel){
+  return '<div class="sheet-actions">' +
+    '<button class="btn-back" id="featBack">رجوع</button>' +
+    '<button class="btn-go" id="featGo">' + goLabel + '</button></div>';
+}
+async function submitFeature(payload, w, action){
+  if (busy) return;
+  if (!pcOnline && navigator.onLine) {
+    showToast("برنامج الكمبيوتر غير متصل، فلا تسجيل الآن.",
+              action, false);
+    return;
+  }
+  busy = true;
+  const go = $("featGo");
+  if (go) { go.disabled = true; go.textContent = "جارٍ التسجيل…"; }
+  const requestId = newRequestId();
+  const body = {request_id: requestId, action: "note",
+    worker_id: w.id || 0,
+    note: "OP1:" + JSON.stringify(payload),
+    offline: !navigator.onLine,
+    client_created_at_ms: Date.now()};
+  let res = null, netFail = false;
+  try { res = await api("api/op", body); } catch(e) { netFail = true; }
+  if (netFail || !navigator.onLine && (!res || !res.data)) {
+    body.offline = true;
+    enqueueOffline(body, w, action);
+    busy = false;
+    closeSheet();
+    showToast("حُفظت العملية في طابور دون اتصال ولم تُسجل " +
+      "نهائياً بعد، وتُرسل عند عودة النت.", action, false);
+    return;
+  }
+  if (!res || !res.data || !res.data.ok) {
+    busy = false;
+    if (go) { go.disabled = false; go.textContent = "تأكيد"; }
+    showToast((res && res.data && res.data.message) ||
+      "تعذر إرسال العملية، لم يُسجل شيء. أعد المحاولة.",
+      action, false);
+    return;
+  }
+  const outcome = await pollOp(requestId, w, action);
+  busy = false;
+  if (outcome === "done") closeSheet();
+  else if (go) { go.disabled = false; go.textContent = "تأكيد"; }
+  if (outcome === "offline") {
+    body.offline = true;
+    enqueueOffline(body, w, action);
+    closeSheet();
+    showToast("انقطع النت قبل تأكيد الكمبيوتر، فالعملية في " +
+      "الطابور ولم تُسجل نهائياً بعد.", action, false);
+    return;
+  }
+  loadState(false);
+}
+function openFeature(type){
+  FEAT = {type: type, worker: null, day: todayDay()};
+  if (type === "add_worker") { paintAddWorker(); return; }
+  const titles = {
+    day_attend: ["تحضير يوم معين",
+      "اختر العامل، ثم اليوم، ثم دخول أو خروج بوقته الفعلي وسببه أو غياب."],
+    edit_attendance: ["تعديل تحضير عامل",
+      "اختر العامل، ثم اليوم، ثم عدّل الأوقات أو الحالة أو ألغِ بالشفت، بسبب إلزامي يظهر مع «(معدّل)»."],
+    today_schedule: ["دوام اليوم الاستثنائي",
+      "اختر العامل، ثم دوامه لليوم فقط، وشفته الأصلي لا يتغير لباقي الأيام."],
+    change_shift: ["تغيير شفت عامل",
+      "اختر العامل، ثم شفته الجديد: من اليوم أم من بكرة؟"]};
+  const t = titles[type];
+  openSheetHTML(featHead(t[0], t[1]) + pickerHTML() +
+    '<div class="sheet-actions"><button class="btn-back one" ' +
+    'id="featBack">رجوع</button></div>');
+  $("featBack").onclick = closeSheet;
+  bindPicker(w=>{ FEAT.worker = w; paintFeatureForm(); });
+}
+function paintFeatureForm(){
+  const w = FEAT.worker, type = FEAT.type;
+  if (type === "day_attend") return paintDayAttend(w);
+  if (type === "edit_attendance") return paintEdit(w);
+  if (type === "today_schedule") return paintTodaySched(w);
+  if (type === "change_shift") return paintChangeShift(w);
+}
+function workerLine(w){
+  return '<p class="feat-sub"><b>' + esc(w.name) + '</b> · رقم <bdi>' +
+    w.id + '</bdi> · ' + shiftTxt(w.shift) + '</p>';
+}
+function paintDayAttend(w){
+  FEAT.kind = FEAT.kind || "in";
+  FEAT.scope = FEAT.scope || "full";
+  openSheetHTML(featHead("تحضير يوم معين", "") + workerLine(w) +
+    '<div class="field"><label>اليوم</label>' +
+    dayGridHTML(FEAT.day) + '</div>' +
+    '<div class="field"><label>الإجراء</label>' +
+    segHTML("featKind", [["in","دخول"],["out","خروج"],
+      ["absent","غياب"]], FEAT.kind) + '</div>' +
+    '<div id="featKindExtra"></div>' +
+    '<div class="field"><label>السبب (إلزامي للدخول والخروج)</label>' +
+    '<input id="featReason" type="text" placeholder="اكتب سبب التسجيل…"></div>' +
+    featActions("تأكيد"));
+  const paintExtra = ()=>{
+    $("featKindExtra").innerHTML = FEAT.kind === "absent"
+      ? (w.shift === 2
+        ? '<div class="field"><label>غياب أي شفت؟</label>' +
+          segHTML("featScope", [["morning","الشفت الصباحي"],
+            ["evening","الشفت المسائي"],["full","اليوم كاملاً"]],
+            FEAT.scope) + '</div>' : "")
+      : '<div class="field"><label>الوقت الفعلي</label>' +
+        '<input id="featTime" type="time"></div>';
+    if ($("featScope")) bindSeg("featScope", v=>FEAT.scope = v);
+  };
+  paintExtra();
+  $("featDays").onclick = e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    FEAT.day = Number(b.dataset.day);
+    $("featDays").querySelectorAll("button").forEach(x=>
+      x.classList.toggle("on", x === b));
+  };
+  bindSeg("featKind", v=>{ FEAT.kind = v; paintExtra(); });
+  $("featBack").onclick = ()=>openFeature("day_attend");
+  $("featGo").onclick = ()=>{
+    const reason = $("featReason").value.trim();
+    if (FEAT.kind !== "absent" && !reason) {
+      showToast("اكتب سبب التسجيل، فهو إلزامي.", "day_attend", false);
+      return;
+    }
+    const time = $("featTime") ? $("featTime").value : "";
+    if (FEAT.kind !== "absent" && !time) {
+      showToast("اكتب الوقت الفعلي.", "day_attend", false);
+      return;
+    }
+    submitFeature({a:"day_attend", day:FEAT.day, kind:FEAT.kind,
+      time:time, reason:reason, absent_scope:FEAT.scope},
+      w, "day_attend");
+  };
+}
+function paintEdit(w){
+  FEAT.mode = FEAT.mode || "times";
+  FEAT.scope = FEAT.scope || "full";
+  FEAT.cancelWhich = FEAT.cancelWhich || "all";
+  const month = (w.detail && w.detail.month) || [];
+  const info = month.find(d=>d.day === FEAT.day) || {};
+  const punches = info.punches || {};
+  const editedTxt = Object.keys(info.edited || {}).map(slot=>{
+    const it = info.edited[slot];
+    return "(معدّل) " + (it.by || "") +
+      (it.reason ? ": " + it.reason : "");
+  }).join(" · ");
+  openSheetHTML(featHead("تعديل تحضير عامل", "") + workerLine(w) +
+    '<div class="field"><label>اليوم</label>' +
+    dayGridHTML(FEAT.day) + '</div>' +
+    '<p class="feat-sub">يوم ' + FEAT.day + ': ' +
+    esc(info.label || "بلا حالة مسجلة") +
+    (editedTxt ? " · " + esc(editedTxt) : "") + '</p>' +
+    '<div class="field"><label>نوع التعديل</label>' +
+    segHTML("featMode", [["times","الأوقات"],["status","الحالة"],
+      ["cancel","إلغاء"]], FEAT.mode) + '</div>' +
+    '<div id="featModeExtra"></div>' +
+    '<div class="field"><label>سبب التعديل (إلزامي)</label>' +
+    '<input id="featReason" type="text" placeholder="اكتب سبب التعديل…"></div>' +
+    featActions("تأكيد التعديل"));
+  const paintExtra = ()=>{
+    if (FEAT.mode === "times") {
+      const labels = {in1:"دخول الشفت الأول", out1:"خروج الشفت الأول",
+        in2:"دخول الشفت الثاني", out2:"خروج الشفت الثاني"};
+      $("featModeExtra").innerHTML = Object.keys(labels).map(slot=>
+        '<div class="field"><label>' + labels[slot] +
+        ' (اتركه فارغاً لمسحه)</label>' +
+        '<input id="featT_' + slot + '" type="time" value="' +
+        esc(punches[slot] || "") + '"></div>').join("");
+    } else if (FEAT.mode === "status") {
+      $("featModeExtra").innerHTML =
+        '<div class="field"><label>الحالة الصحيحة</label>' +
+        '<select id="featStatus">' +
+        ["حاضر","غائب","نصف دوام","تأخير","سكليف","إجازة أسبوعية"]
+          .map(st=>'<option' +
+            (st === info.status ? " selected" : "") + '>' + st +
+            '</option>').join("") + '</select></div>' +
+        (w.shift === 2
+          ? '<div class="field"><label>إن كان غياباً، أي شفت؟</label>' +
+            segHTML("featScope", [["morning","الشفت الصباحي"],
+              ["evening","الشفت المسائي"],["full","اليوم كاملاً"]],
+              FEAT.scope) + '</div>' : "");
+      if ($("featScope")) bindSeg("featScope", v=>FEAT.scope = v);
+    } else {
+      $("featModeExtra").innerHTML =
+        '<div class="field"><label>إلغاء ماذا؟</label>' +
+        segHTML("featCancel", [["morning","الصباحي"],
+          ["evening","العصرية"],["all","اليوم كاملاً"]],
+          FEAT.cancelWhich) + '</div>';
+      bindSeg("featCancel", v=>FEAT.cancelWhich = v);
+    }
+  };
+  paintExtra();
+  $("featDays").onclick = e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    FEAT.day = Number(b.dataset.day);
+    paintEdit(w);
+  };
+  bindSeg("featMode", v=>{ FEAT.mode = v; paintExtra(); });
+  $("featBack").onclick = ()=>openFeature("edit_attendance");
+  $("featGo").onclick = ()=>{
+    const reason = $("featReason").value.trim();
+    if (!reason) {
+      showToast("اكتب سبب التعديل، فهو إلزامي.",
+                "edit_attendance", false);
+      return;
+    }
+    const payload = {a:"edit_attendance", day:FEAT.day,
+      mode:FEAT.mode, reason:reason, absent_scope:FEAT.scope,
+      cancel_which:FEAT.cancelWhich};
+    if (FEAT.mode === "times") {
+      payload.times = {};
+      ["in1","out1","in2","out2"].forEach(slot=>{
+        payload.times[slot] = $("featT_" + slot).value || "";
+      });
+    }
+    if (FEAT.mode === "status")
+      payload.status = $("featStatus").value;
+    submitFeature(payload, w, "edit_attendance");
+  };
+}
+function paintTodaySched(w){
+  FEAT.sched = FEAT.sched || "one";
+  openSheetHTML(featHead("دوام اليوم الاستثنائي", "") +
+    workerLine(w) +
+    '<div class="field"><label>دوامه لليوم فقط</label>' +
+    segHTML("featSched", [["one","شفت واحد اليوم"],
+      ["two","شفتان اليوم"]], FEAT.sched) +
+    segHTML("featSched2", [["night","عمل ليلاً"],
+      ["manual","وقت يدوي"],["cancel","إلغاء دوام اليوم"]],
+      FEAT.sched) + '</div>' +
+    '<div id="featSchedExtra"></div>' + featActions("تأكيد"));
+  const paintExtra = ()=>{
+    $("featSchedExtra").innerHTML =
+      FEAT.sched === "manual"
+        ? '<div class="field"><label>بداية الدوام</label>' +
+          '<input id="featStart" type="time"></div>' +
+          '<div class="field"><label>نهاية الدوام</label>' +
+          '<input id="featEnd" type="time"></div>'
+      : FEAT.sched === "night"
+        ? '<div class="field"><label>متى انتهى عمله ليلاً فجراً؟ ' +
+          'سيرتاح 12 ساعة ويداوم عصراً بنفس الرقم</label>' +
+          '<input id="featNightEnd" type="time"></div>'
+      : "";
+  };
+  paintExtra();
+  const pick = v=>{
+    FEAT.sched = v;
+    ["featSched","featSched2"].forEach(id=>{
+      $(id).querySelectorAll("button").forEach(x=>
+        x.classList.toggle("on", x.dataset.v === v));
+    });
+    paintExtra();
+  };
+  bindSeg("featSched", pick);
+  bindSeg("featSched2", pick);
+  $("featBack").onclick = ()=>openFeature("today_schedule");
+  $("featGo").onclick = ()=>{
+    const payload = {a:"today_schedule", sched:FEAT.sched};
+    if (FEAT.sched === "manual") {
+      payload.start = $("featStart").value;
+      payload.end = $("featEnd").value;
+      if (!payload.start || !payload.end) {
+        showToast("اكتب بداية الدوام ونهايته.",
+                  "today_schedule", false);
+        return;
+      }
+    }
+    if (FEAT.sched === "night") {
+      payload.night_end = $("featNightEnd").value;
+      if (!payload.night_end) {
+        showToast("اكتب متى انتهى عمله ليلاً فجراً.",
+                  "today_schedule", false);
+        return;
+      }
+    }
+    submitFeature(payload, w, "today_schedule");
+  };
+}
+function paintChangeShift(w){
+  FEAT.shift = FEAT.shift || (w.shift === 2 ? 1 : 2);
+  FEAT.when = FEAT.when || "today";
+  openSheetHTML(featHead("تغيير شفت عامل", "") + workerLine(w) +
+    '<div class="field"><label>شفته الجديد</label>' +
+    segHTML("featShift", [["1","شفت واحد"],["2","شفتان"]],
+      String(FEAT.shift)) + '</div>' +
+    (w.shift
+      ? '<div class="field"><label>يصير كذلك من اليوم أم من بكرة؟</label>' +
+        segHTML("featWhen", [["today","من اليوم"],
+          ["tomorrow","من بكرة"]], FEAT.when) + '</div>'
+      : '<p class="feat-sub">لم يُحدد شفته بعد، فيُعتمد فوراً.</p>') +
+    featActions("تأكيد"));
+  bindSeg("featShift", v=>FEAT.shift = Number(v));
+  if ($("featWhen")) bindSeg("featWhen", v=>FEAT.when = v);
+  $("featBack").onclick = ()=>openFeature("change_shift");
+  $("featGo").onclick = ()=>submitFeature(
+    {a:"change_shift", shift:FEAT.shift, when:FEAT.when},
+    w, "change_shift");
+}
+function paintAddWorker(){
+  FEAT.shift = FEAT.shift || 1;
+  openSheetHTML(featHead("إضافة عامل",
+      "سيأخذ أول خانة فارغة من 1001 إلى 1100، ويُرفض الاسم المكرر.") +
+    '<div class="field"><label>اسم العامل كاملاً</label>' +
+    '<input id="featName" type="text" placeholder="اكتب اسم العامل كاملاً…"></div>' +
+    '<div class="field"><label>كم شفته؟</label>' +
+    segHTML("featShift", [["1","شفت واحد"],["2","شفتان"]],
+      String(FEAT.shift)) + '</div>' + featActions("تأكيد الإضافة"));
+  bindSeg("featShift", v=>FEAT.shift = Number(v));
+  $("featBack").onclick = closeSheet;
+  $("featGo").onclick = ()=>{
+    const name = $("featName").value.trim();
+    if (name.length < 3) {
+      showToast("اكتب اسم العامل كاملاً بالحروف.",
+                "add_worker", false);
+      return;
+    }
+    submitFeature({a:"add_worker", name:name, shift:FEAT.shift},
+      {id:0, name:name}, "add_worker");
+  };
+}
+function openCancelLast(){
+  const rows = WORKERS.filter(w=>w.last_op);
+  openSheetHTML(featHead("إلغاء آخر تحضيرة",
+      "آخر عملية لعامل واحد فقط، وتبقى بقية يومه كما هي.") +
+    (rows.length ? '<div class="pick-list">' + rows.map(w=>
+      '<button class="bulk-row" data-id="' + w.id + '">' +
+      '<span class="who"><b>' + esc(w.name) + '</b><small><bdi>' +
+      w.id + '</bdi> · آخر تحضيرة: ' + esc(w.last_op) +
+      '</small></span><span class="bulk-check">›</span></button>'
+      ).join("") + '</div>'
+      : '<p class="feat-sub">لا تحضيرة اليوم يمكن إلغاؤها.</p>') +
+    '<div class="sheet-actions"><button class="btn-back one" ' +
+    'id="featBack">رجوع</button></div>');
+  $("featBack").onclick = closeSheet;
+  const list = $("sheetBody").querySelector(".pick-list");
+  if (list) list.onclick = e=>{
+    const b = e.target.closest(".bulk-row"); if (!b) return;
+    const w = WORKERS.find(x=>String(x.id) === b.dataset.id);
+    if (w) askConfirm(w, "cancel_last");
+  };
+}
+
 paintQuick();
 updateQueueBar();
 loadState(true);
